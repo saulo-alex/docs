@@ -24,7 +24,30 @@ da adaptação do transistor de passagem (série) em sua região linear.
   resistência (controlando Vce ou Vds) para manter Vout (a carga está em série) constante.
   Chave: BJT (seguidor de emissor ou usando Darlington) ou MOSFET.
 
-- Limitação de corrente (foldback)
+- Limitação de corrente
   Protege a fonte e a carga limitando Iout a um valor máximo seguro em caso de curto-circuito
   ou sobrecarga.
   Chave: Resistor sensor de corrente (Rsense) ou shunt de corrente, em série com a carga.
+  
+  Tipos de limitação:
+      Suponha que:
+       Imax a corrente máxima de trabalho para qual a fonte de tensão foi projetada.
+       Isur a corrente de curto mantida constante que é superior a Imax
+       Ifol a corrente de saída constante que é inferior a Imax
+
+   a) Limitador de corrente constante: no curto, a corrente Iout é mantida em um
+      valor constante Isur (Imax < Iout = Isur) à medida que a tensão Vout
+      cai para manter esse estado. Também é conhecido como grampeador de corrente.
+      Usa apenas um shunt e o transistor.
+      Desvantagem: transistor série conduz muito nesse estado, precisará de um bom
+      dissipador projetado para ficar além do nominal.
+   b) Foldback (dobramento para trás): no curto, a corrente Iout cai para um valor 
+      Ifol garantindo baixa dissipação do transistor série e evitando danos à
+      carga. Usa um divisor de tensão desviando da base do transistor limitador.
+   c) Desligamento total (crowbar + latch): no curto, a fonte desliga completamente,
+      assim Iout e Vout vão a zero, similar a um disjuntor, só retomando com ação do
+      usuário, resetando ou removendo o curto. Usa SCR e possivelmente Relé.
+   d) Proteção por hiccup (soluço): no curto, a fonte desliga completamente, porém
+      em intervalos regulares tenta religar automaticamente caso sinta que a falha
+      ou o curto foi removido.
+      Fontes chaveadas modernas, incluindo carregadores de celular, módulos DC-DC.
