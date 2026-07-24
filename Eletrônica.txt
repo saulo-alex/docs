@@ -1,0 +1,30 @@
+Regulação de Tensão Linear
+==========================
+
+Propicia uma tensão constante na carga (da fonte) independentemente
+de variações na tensão de entrada (Vin) ou da carga (Vout) a partir
+da adaptação do transistor de passagem (série) em sua região linear.
+
+- Referência de tensão
+  Mantém uma tensão estável (Vref) imune a variações de temperatura e Vin.
+  Chave: diodo zener.
+
+- Amostragem
+  Retira uma fração de Vout para determinar o consumo via Vams=BxVout.
+  B é o beta do transistor e Vams é tensão de amostragem.
+  Chave: divisor resistor de precisão ou potenciômetro (em fontes ajustáveis).
+
+- Amplificador de erro (ampop)
+  Compara Vams com Vref e emite um sinal de controle para o transistor de passagem,
+  corrigindo o erro e mantendo Vout constante. De modo geral: Vout = Vref x (1 + R1/R2).
+  Chave: Amplificador Operacional ou um único transistor (rudimentar).
+  
+- Controle série (transistor+zener)
+  Atua como uma válvula controlada (por corrente: BJT; por tensão: MOSFET) ajustando sua
+  resistência (controlando Vce ou Vds) para manter Vout (a carga está em série) constante.
+  Chave: BJT (seguidor de emissor ou usando Darlington) ou MOSFET.
+
+- Limitação de corrente (foldback)
+  Protege a fonte e a carga limitando Iout a um valor máximo seguro em caso de curto-circuito
+  ou sobrecarga.
+  Chave: Resistor sensor de corrente (Rsense) ou shunt de corrente, em série com a carga.
