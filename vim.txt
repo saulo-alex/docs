@@ -1,0 +1,30 @@
+Como obter ajuda rápida?
+cmd      | comando no normal mode
+           :help gg
+v_cmd    | comando no visual mode
+           :help v_Ctrl-A
+i_cmd    | comando no insert mode
+           :help i_Ctrl-X_s
+:cmd     | comando no ex mode
+           :help :echo
+'option' | opções definidas por `set`
+           :help 'nocompatible'
+c_cmd    | cmdline mode, usado no prompt no ex mode, search mode (/, ?) e filter mode (!)
+           :help c_%
+-arg     | argumentos do vim
+           :help -u
+/regex   | coisas relacionadas a expressões regulares
+           :help /\|
+Dicas: * metacaracteres escapados devem ser escritos nessa forma.
+       * Ctrl-X_Ctrl-s e Ctrl-X_s são formas diferentes de escrever a mesma coisa.
+       * é possível simplificar ainda mais: Ctrl-X_s pode ser escrito ^Xs
+       
+No &path há diversos símbolos:
+
+`.`  permite busca relativa ao diretório corrente
+`,,` insere o diretório corrente
+`*`  mesmo que o glob do shell
+`**` resolve diretórios desde o diretório corrente até 30 níveis abaixo (por default)
+     para definir o máximo de níveis use `**N`, ex.: `**2` (desça até 2 níveis)
+     o máximo suportado é 100!
+`;`  busca acima
