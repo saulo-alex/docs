@@ -19,12 +19,24 @@ Dicas: * metacaracteres escapados devem ser escritos nessa forma.
        * Ctrl-X_Ctrl-s e Ctrl-X_s são formas diferentes de escrever a mesma coisa.
        * é possível simplificar ainda mais: Ctrl-X_s pode ser escrito ^Xs
        
-No &path há diversos símbolos:
+No &path há diversos símbolos que são separados por vírgula `,`
 
-`.`  permite busca relativa ao diretório corrente
-`,,` insere o diretório corrente
-`*`  mesmo que o glob do shell
-`**` resolve diretórios desde o diretório corrente até 30 níveis abaixo (por default)
-     para definir o máximo de níveis use `**N`, ex.: `**2` (desça até 2 níveis)
-     o máximo suportado é 100!
-`;`  busca acima
+`.`  diretório do arquivo aberto
+`,,` diretório de trabalho (dado por :pwd)
+ curingas:
+`*`  como no shell, expande para 0 ou mais caracteres 
+`**` recursivo para os níveis abaixo
+     limitando: `**N` 0 <= N <= 100.
+`;`  suba nível acima (até o que vêm em seguida ou /)
+     ex.: set path=/usr/share/doc;/usr # de /usr/share/doc e até /usr (incluso)
+          set path=/usr/share/doc; # de /usr/share/doc até / (incluso)
+
+
+
+set path=. diretório do arquivo aberto
+set path=,, diretório de trabalho (pwd)
+set path=.,, primeiro no diretório do arquivo e depois no pwd
+set path=.,/usr/include,, primeiro no diretório do arquivo, depois no /usr/include e por último pwd
+
+set path=./**5 diretório de % e todos recursivamente 5 níveis abaixo
+set path=,**2;/usr diretório de % e todos recursivamente abaixo 2 níveis e subindo até /usr 
