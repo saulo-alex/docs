@@ -1,0 +1,445 @@
+CHEATSHEET MARIADB - PARA O DIA A DIA
+Programacao e Dados - Completo e direto ao ponto
+================================================================================
+
+1. CONEXAO E INFO RAPIDA
+--------------------------------------------------------------------------------
+SHOW DATABASES;
+SHOW TABLES;
+SHOW TABLES FROM minha_db;
+DESCRIBE users;  ou DESC users;
+SHOW CREATE TABLE users;
+SHOW COLUMNS FROM users;
+SHOW INDEX FROM users;
+USE minha_db;
+SELECT DATABASE();
+SELECT VERSION();
+SHOW PROCESSLIST;
+KILL 123; -- mata query com id 123
+
+STATUS; -- info da conexao
+
+
+2. DDL - DATA DEFINITION LANGUAGE
+--------------------------------------------------------------------------------
+-- DATABASE
+CREATE DATABASE app_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS app_db;
+ALTER DATABASE app_db CHARACTER SET utf8mb4;
+DROP DATABASE IF EXISTS app_db;
+
+-- TIPOS PRINCIPAIS MARIADB
+INT, BIGINT, BIGINT UNSIGNED, TINYINT, SMALLINT
+VARCHAR(255), CHAR(10), TEXT, MEDIUMTEXT, LONGTEXT
+DECIMAL(10,2), FLOAT, DOUBLE
+BOOLEAN ou BOOL (alias para TINYINT(1))
+DATE, DATETIME, TIMESTAMP, TIME, YEAR
+JSON (alias para LONGTEXT com validacao)
+ENUM('a','b'), SET('x','y')
+BLOB
+
+-- CREATE TABLE COMPLETO
+CREATE TABLE users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  nome VARCHAR(100) NOT NULL,
+  status ENUM('active','inactive','blocked') DEFAULT 'active',
+  saldo DECIMAL(10,2) DEFAULT 0.00,
+  meta JSON NULL,
+  ativo BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CHECK (saldo >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- CONSTRAINTS
+PRIMARY KEY (id)
+UNIQUE KEY uk_email (email)
+FOREIGN KEY (dept_id) REFERENCES departamentos(id) ON DELETE CASCADE ON UPDATE CASCADE
+INDEX idx_status (status)
+FULLTEXT INDEX ft_nome (nome)
+
+-- ALTER TABLE
+ALTER TABLE users ADD COLUMN last_login DATETIME NULL AFTER email;
+ALTER TABLE users ADD COLUMN idade INT NOT NULL DEFAULT 0;
+ALTER TABLE users MODIFY COLUMN nome VARCHAR(150) NOT NULL;
+ALTER TABLE users CHANGE COLUMN nome nome_completo VARCHAR(150) NOT NULL;
+ALTER TABLE users DROP COLUMN idade;
+ALTER TABLE users RENAME TO clientes;
+ALTER TABLE users RENAME COLUMN email TO email_principal;
+ALTER TABLE users ADD CONSTRAINT chk_idade CHECK (idade >= 18);
+ALTER TABLE users DROP CONSTRAINT chk_idade;
+ALTER TABLE users AUTO_INCREMENT = 1000;
+
+-- INDEX
+CREATE INDEX idx_status ON users(status);
+CREATE UNIQUE INDEX uk_email ON users(email);
+CREATE FULLTEXT INDEX ft_busca ON posts(titulo, conteudo);
+DROP INDEX idx_status ON users;
+SHOW INDEX FROM users;
+
+-- VIEW
+CREATE OR REPLACE VIEW vw_users_ativos AS
+SELECT id, email, nome FROM users WHERE status = 'active';
+
+DROP VIEW IF EXISTS vw_users_ativos;
+CREATE OR REPLACE VIEW vw_com_saldo AS SELECT * FROM users WHERE saldo > 0 WITH CHECK OPTION;
+
+-- TEMPORARY TABLE
+CREATE TEMPORARY TABLE tmp_result AS SELECT * FROM users WHERE 1=0;
+DROP TEMPORARY TABLE tmp_result;
+
+-- TRUNCATE vs DROP
+TRUNCATE TABLE users; -- apaga tudo e reseta auto_increment, mais rapido
+DROP TABLE IF EXISTS users;
+
+
+3. DML - DATA MANIPULATION LANGUAGE
+--------------------------------------------------------------------------------
+-- SELECT BASICO
+SELECT * FROM users;
+SELECT DISTINCT status FROM users;
+SELECT id, email AS e FROM users;
+SELECT * FROM users WHERE status = 'active';
+SELECT * FROM users WHERE idade BETWEEN 18 AND 60;
+SELECT * FROM users WHERE email IN ('a@a.com','b@b.com');
+SELECT * FROM users WHERE nome LIKE 'Jo%'; -- % qualquer coisa, _ um char
+SELECT * FROM users WHERE nome LIKE '%silva%';
+SELECT * FROM users WHERE meta IS NULL;
+SELECT * FROM users WHERE meta IS NOT NULL;
+
+-- ORDER BY e LIMIT (MariaDB)
+SELECT * FROM users ORDER BY created_at DESC;
+SELECT * FROM users ORDER BY status ASC, nome DESC;
+SELECT * FROM users LIMIT 10;
+SELECT * FROM users LIMIT 20 OFFSET 40; -- pula 40, pega 20
+SELECT * FROM users LIMIT 40, 20; -- sintaxe curta: OFFSET, LIMIT
+SELECT * FROM users LIMIT 10 OFFSET 100; -- paginacao
+
+-- WHERE COM OPERADORES
+= != <> > < >= <=
+AND OR NOT
+BETWEEN, IN, LIKE, IS NULL, EXISTS
+
+-- JOINS
+SELECT * FROM orders o INNER JOIN users u ON u.id = o.user_id;
+SELECT * FROM users u LEFT JOIN orders o ON o.user_id = u.id;
+SELECT * FROM users u RIGHT JOIN orders o ON o.user_id = u.id;
+SELECT * FROM users CROSS JOIN status_list;
+SELECT a.id, b.id FROM users a JOIN users b ON a.gerente_id = b.id; -- SELF JOIN
+
+-- AGREGACAO
+SELECT COUNT(*) FROM users;
+SELECT COUNT(DISTINCT status) FROM users;
+SELECT status, COUNT(*) as total FROM users GROUP BY status;
+SELECT status, COUNT(*) as total FROM users GROUP BY status HAVING COUNT(*) > 10;
+SELECT dept, AVG(salario), SUM(salario), MIN(salario), MAX(salario) FROM employees GROUP BY dept;
+SELECT status, COUNT(*) FROM users GROUP BY status WITH ROLLUP;
+
+-- INSERT
+INSERT INTO users (email, nome) VALUES ('a@a.com', 'Ana');
+INSERT INTO users (email, nome) VALUES ('a@a.com','Ana'), ('b@b.com','Bia');
+INSERT IGNORE INTO users (email, nome) VALUES ('a@a.com','Ana'); -- ignora se duplicar unique
+REPLACE INTO users (id, email, nome) VALUES (1, 'novo@a.com','Ana'); -- deleta e insere se existir
+INSERT INTO users (id, email, nome) VALUES (1,'a@a.com','Ana') ON DUPLICATE KEY UPDATE nome = VALUES(nome), updated_at = NOW();
+INSERT INTO users_archive SELECT * FROM users WHERE status = 'inactive';
+
+-- UPDATE
+UPDATE users SET status = 'blocked' WHERE id = 10;
+UPDATE users SET saldo = saldo + 100 WHERE id = 10;
+UPDATE users u JOIN orders o ON o.user_id = u.id SET u.status = 'active' WHERE o.total > 1000;
+UPDATE users SET status = 'inactive' ORDER BY last_login ASC LIMIT 100;
+
+-- DELETE
+DELETE FROM users WHERE id = 10;
+DELETE u FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.id IS NULL; -- delete com join
+DELETE FROM users WHERE status = 'inactive' LIMIT 100;
+TRUNCATE TABLE users;
+
+-- FUNCOES DE STRING
+SELECT CONCAT(nome, ' - ', email) FROM users;
+SELECT CONCAT_WS(' - ', nome, email, status) FROM users;
+SELECT SUBSTRING(email, 1, 5), SUBSTR(nome, -3) FROM users;
+SELECT UPPER(nome), LOWER(email), TRIM(nome), LTRIM(nome), RTRIM(nome) FROM users;
+SELECT LENGTH(nome), CHAR_LENGTH(nome) FROM users;
+SELECT REPLACE(email, '@old.com', '@new.com') FROM users;
+SELECT LEFT(nome, 3), RIGHT(nome, 3), REVERSE(nome) FROM users;
+SELECT LOCATE('@', email), INSTR(email, '@') FROM users;
+SELECT LPAD(id, 5, '0') FROM users;
+
+-- FUNCOES NUMERICAS
+SELECT ROUND(saldo, 2), CEIL(saldo), FLOOR(saldo), TRUNCATE(saldo, 1) FROM users;
+SELECT MOD(10, 3), ABS(-10), POW(2, 3), SQRT(9), RAND();
+
+-- FUNCOES DE DATA - MUITO USADO
+SELECT NOW(), SYSDATE(), CURDATE(), CURTIME(), CURRENT_TIMESTAMP;
+SELECT YEAR(NOW()), MONTH(NOW()), DAY(NOW()), HOUR(NOW()), MINUTE(NOW());
+SELECT DATE(NOW()), TIME(NOW());
+SELECT DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_SUB(NOW(), INTERVAL 1 MONTH);
+SELECT DATEDIFF('2026-08-16', '2026-01-01'), TIMESTAMPDIFF(MONTH, '2026-01-01', NOW());
+SELECT DATE_FORMAT(NOW(), '%d/%m/%Y %H:%i'), STR_TO_DATE('16/08/2026', '%d/%m/%Y');
+SELECT UNIX_TIMESTAMP(), FROM_UNIXTIME(1720000000);
+
+Formatos DATE_FORMAT: %Y ano 4 dig, %m mes 01-12, %d dia 01-31, %H hora 00-23, %i minuto, %s segundo, %W dia semana
+
+-- FUNCOES CONDICIONAIS
+SELECT IF(status='active', 'Sim', 'Nao') FROM users;
+SELECT IFNULL(telefone, 'sem telefone'), COALESCE(telefone, celular, 'sem contato') FROM users;
+SELECT CASE WHEN saldo > 1000 THEN 'rico' WHEN saldo > 0 THEN 'positivo' ELSE 'zerado' END FROM users;
+SELECT CASE status WHEN 'active' THEN 1 WHEN 'inactive' THEN 0 ELSE -1 END FROM users;
+
+-- FUNCOES JSON (MariaDB 10.2+)
+SELECT JSON_EXTRACT(meta, '$.cidade'), JSON_VALUE(meta, '$.idade') FROM users;
+SELECT meta->>'$.cidade' FROM users; -- atalho para extrair texto
+SELECT JSON_OBJECT('nome', nome, 'email', email) FROM users;
+SELECT JSON_ARRAY(1,2,3);
+SELECT JSON_CONTAINS(meta, '"SP"', '$.uf');
+SELECT * FROM users WHERE JSON_EXTRACT(meta, '$.plano') = 'premium';
+
+-- CTE - COMMON TABLE EXPRESSION
+WITH ativos AS (SELECT * FROM users WHERE status='active')
+SELECT * FROM ativos WHERE saldo > 100;
+
+WITH RECURSIVE datas AS (
+  SELECT CURDATE() as d
+  UNION ALL
+  SELECT DATE_ADD(d, INTERVAL 1 DAY) FROM datas WHERE d < CURDATE() + INTERVAL 6 DAY
+)
+SELECT * FROM datas;
+
+-- SUBQUERY
+SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE total > 100);
+SELECT * FROM users WHERE EXISTS (SELECT 1 FROM orders WHERE orders.user_id = users.id);
+SELECT * FROM (SELECT * FROM users ORDER BY saldo DESC LIMIT 10) as top10;
+
+-- UNION
+SELECT email FROM users UNION SELECT email FROM clientes; -- remove duplicado
+SELECT email FROM users UNION ALL SELECT email FROM clientes; -- mantem duplicado
+
+-- WINDOW FUNCTIONS (MariaDB 10.2+)
+SELECT id, dept, salario,
+  ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salario DESC) as rn,
+  RANK() OVER (PARTITION BY dept ORDER BY salario DESC) as rnk,
+  DENSE_RANK() OVER (ORDER BY salario DESC) as dense_rnk,
+  LAG(salario, 1) OVER (ORDER BY id) as salario_anterior,
+  LEAD(salario, 1) OVER (ORDER BY id) as proximo_salario,
+  SUM(salario) OVER (PARTITION BY dept) as total_dept
+FROM employees;
+
+-- SELECT AVANCADO
+SELECT SQL_NO_CACHE * FROM users; -- nao usa query cache
+SELECT SQL_CALC_FOUND_ROWS * FROM users LIMIT 10; SELECT FOUND_ROWS(); -- total sem limit
+SELECT * FROM users FOR UPDATE; -- trava linha para update
+SELECT * FROM users LOCK IN SHARE MODE;
+SELECT * FROM users FOR UPDATE SKIP LOCKED; -- MariaDB 10.6+ nao bloqueia, pula
+SELECT * FROM users FOR UPDATE NOWAIT;
+
+
+4. TCL - TRANSACTION CONTROL LANGUAGE
+--------------------------------------------------------------------------------
+START TRANSACTION;
+BEGIN;
+
+-- suas queries
+UPDATE contas SET saldo = saldo - 100 WHERE id = 1;
+UPDATE contas SET saldo = saldo + 100 WHERE id = 2;
+
+COMMIT; -- confirma tudo
+
+-- ou se der erro
+ROLLBACK; -- desfaz tudo
+
+-- SAVEPOINT
+START TRANSACTION;
+INSERT INTO users (email) VALUES ('a@a.com');
+SAVEPOINT sp1;
+INSERT INTO users (email) VALUES ('b@b.com');
+ROLLBACK TO SAVEPOINT sp1; -- volta so ate sp1
+COMMIT;
+
+SET autocommit = 0; -- desliga auto commit
+SET autocommit = 1; -- liga de volta (padrao)
+
+LOCK TABLES users WRITE, orders READ;
+-- faz operacoes
+UNLOCK TABLES;
+
+
+5. DCL - DATA CONTROL LANGUAGE
+--------------------------------------------------------------------------------
+-- USUARIOS
+CREATE USER 'app_user'@'localhost' IDENTIFIED BY 'SenhaForte123!';
+CREATE USER 'app_user'@'%' IDENTIFIED BY 'SenhaForte123!';
+CREATE USER IF NOT EXISTS 'relatorio'@'192.168.1.%' IDENTIFIED BY 'senha';
+DROP USER IF EXISTS 'app_user'@'localhost';
+ALTER USER 'app_user'@'%' IDENTIFIED BY 'NovaSenha456!';
+RENAME USER 'app_user'@'%' TO 'app'@'%';
+SELECT User, Host FROM mysql.user;
+
+-- GRANT - PERMISSOES
+GRANT ALL PRIVILEGES ON app_db.* TO 'app_user'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON app_db.* TO 'app_user'@'%';
+GRANT SELECT ON app_db.users TO 'relatorio'@'%';
+GRANT SELECT (id, email) ON app_db.users TO 'relatorio'@'%'; -- permissao por coluna
+GRANT USAGE ON *.* TO 'app_user'@'%'; -- so conecta, sem privilegio
+GRANT ALL PRIVILEGES ON *.* TO 'admin'@'%' WITH GRANT OPTION; -- pode dar grant
+
+-- ROLES (MariaDB 10.0+)
+CREATE ROLE read_only, app_write;
+GRANT SELECT ON *.* TO read_only;
+GRANT SELECT, INSERT, UPDATE, DELETE ON app_db.* TO app_write;
+GRANT read_only TO 'relatorio'@'%';
+GRANT app_write TO 'app_user'@'%';
+SET DEFAULT ROLE read_only FOR 'relatorio'@'%';
+SHOW GRANTS FOR 'relatorio'@'%';
+SET ROLE read_only;
+
+-- REVOKE
+REVOKE ALL PRIVILEGES ON app_db.* FROM 'app_user'@'%';
+REVOKE SELECT ON app_db.users FROM 'relatorio'@'%';
+REVOKE read_only FROM 'relatorio'@'%';
+
+-- FLUSH
+FLUSH PRIVILEGES;
+
+-- VER PERMISSOES
+SHOW GRANTS;
+SHOW GRANTS FOR 'app_user'@'%';
+
+
+6. TRUQUES MARIADB E PRODUTIVIDADE - DIA A DIA
+--------------------------------------------------------------------------------
+-- EXPLAIN
+EXPLAIN SELECT * FROM users WHERE email = 'a@a.com';
+EXPLAIN ANALYZE SELECT * FROM users WHERE status = 'active'; -- MariaDB 10.5+ roda e mostra tempo real
+EXPLAIN FORMAT=JSON SELECT * FROM users WHERE id = 1;
+
+-- INDICES - BOAS PRATICAS
+SHOW INDEX FROM users;
+ANALYZE TABLE users; -- atualiza estatisticas do indice
+OPTIMIZE TABLE users; -- desfragmenta
+
+-- AUTO_INCREMENT
+ALTER TABLE users AUTO_INCREMENT = 1;
+SELECT AUTO_INCREMENT FROM information_schema.TABLES WHERE TABLE_NAME='users';
+TRUNCATE TABLE users; -- zera auto_increment automaticamente
+
+-- IF NOT EXISTS / IF EXISTS - EVITA ERRO
+CREATE TABLE IF NOT EXISTS users (...);
+DROP TABLE IF EXISTS users;
+CREATE INDEX IF NOT EXISTS idx_email ON users(email);
+
+-- INSERT EM MASSA RAPIDO
+SET autocommit=0;
+START TRANSACTION;
+-- varios INSERTS
+COMMIT;
+SET autocommit=1;
+
+-- LOAD DATA - IMPORT CSV RAPIDO
+LOAD DATA INFILE '/tmp/users.csv' INTO TABLE users
+FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 ROWS
+(email, nome, status);
+
+SELECT * INTO OUTFILE '/tmp/export.csv'
+FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FROM users;
+
+-- BACKUP E RESTORE
+-- no terminal linux:
+-- mysqldump -u root -p app_db > backup.sql
+-- mysqldump -u root -p app_db users > backup_users.sql
+-- mysql -u root -p app_db < backup.sql
+-- mysqldump -u root -p --all-databases > all.sql
+
+-- INFORMACOES DO SISTEMA
+SELECT * FROM information_schema.TABLES WHERE TABLE_SCHEMA='app_db';
+SELECT * FROM information_schema.COLUMNS WHERE TABLE_NAME='users';
+SELECT TABLE_NAME, TABLE_ROWS, DATA_LENGTH, INDEX_LENGTH FROM information_schema.TABLES WHERE TABLE_SCHEMA='app_db';
+SHOW TABLE STATUS FROM app_db;
+SHOW CREATE TABLE users;
+SHOW WARNINGS;
+SHOW ERRORS;
+
+-- LIMPEZA E MANUTENCAO
+DELETE FROM users WHERE status='inactive' LIMIT 1000; -- delete em lotes para nao travar
+SELECT * FROM users WHERE created_at < NOW() - INTERVAL 1 YEAR; -- registros antigos
+
+-- FUNCOES UTEIS EXTRA
+SELECT MD5('senha'), SHA2('senha', 256), UUID(), UUID_SHORT();
+SELECT CONNECTION_ID(), USER(), CURRENT_USER();
+SELECT SLEEP(1); -- pausa 1 seg, util para teste
+SELECT BENCHMARK(1000000, MD5('teste')); -- mede performance
+
+-- VARIAVEIS
+SET @minha_var = 10;
+SELECT @minha_var;
+SELECT @total := COUNT(*) FROM users; SELECT @total;
+
+-- SHOW
+SHOW VARIABLES LIKE 'max_connections';
+SHOW VARIABLES LIKE 'character%';
+SHOW STATUS LIKE 'Threads_connected';
+SET GLOBAL max_connections = 500;
+
+-- PARTITION (BASICO)
+CREATE TABLE logs (
+  id INT, created_at DATE
+) PARTITION BY RANGE (YEAR(created_at)) (
+  PARTITION p2024 VALUES LESS THAN (2025),
+  PARTITION p2025 VALUES LESS THAN (2026),
+  PARTITION p2026 VALUES LESS THAN (2027)
+);
+
+-- SEQUENCE (MariaDB 10.3+)
+CREATE SEQUENCE seq_user_id START WITH 1000 INCREMENT BY 1;
+SELECT NEXT VALUE FOR seq_user_id;
+SELECT NEXTVAL(seq_user_id);
+DROP SEQUENCE seq_user_id;
+
+
+7. MODELOS PRONTOS - COPIAR E COLAR
+--------------------------------------------------------------------------------
+-- PAGINACAO EFICIENTE (keyset em vez de OFFSET grande)
+-- Ruim para pagina 10000: SELECT * FROM users ORDER BY id LIMIT 10000, 20
+-- Bom:
+SELECT * FROM users WHERE id > 10000 ORDER BY id LIMIT 20;
+
+-- BUSCA FULLTEXT
+SELECT * FROM posts WHERE MATCH(titulo, conteudo) AGAINST ('mariadb tutorial' IN BOOLEAN MODE);
+
+-- RELATORIO POR DIA
+SELECT DATE(created_at) as dia, COUNT(*) as total
+FROM users
+WHERE created_at >= CURDATE() - INTERVAL 30 DAY
+GROUP BY DATE(created_at)
+ORDER BY dia;
+
+-- TOP N POR GRUPO
+SELECT * FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salario DESC) as rn
+  FROM employees
+) t WHERE rn <= 3;
+
+-- LIMPAR TABELA DUPLICADA
+DELETE u1 FROM users u1 INNER JOIN users u2 WHERE u1.id > u2.id AND u1.email = u2.email;
+
+-- GERAR DADOS FAKE RAPIDO
+INSERT INTO users (email, nome)
+SELECT CONCAT('user', seq, '@test.com'), CONCAT('User ', seq)
+FROM seq_1_to_1000; -- precisa criar SEQUENCE ou tabela de numeros
+
+-- RESETAR SENHA ROOT (no terminal)
+-- mysql -u root
+-- ALTER USER 'root'@'localhost' IDENTIFIED BY 'nova_senha'; FLUSH PRIVILEGES;
+
+================================================================================
+DICAS FINAIS
+- Sempre use InnoDB, nunca MyISAM em producao
+- Use utf8mb4, nunca utf8 (utf8 no MariaDB e limitado a 3 bytes)
+- Sempre tenha PRIMARY KEY
+- Evite SELECT *, liste colunas
+- Use EXPLAIN antes de por query lenta em producao
+- Para tabelas grandes, crie indices em horario de baixo uso com ALGORITHM=INPLACE
+- Use transactions para multiplos writes que precisam ser atomicos
+================================================================================

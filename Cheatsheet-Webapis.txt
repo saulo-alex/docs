@@ -1,0 +1,502 @@
+CHEATSHEET WEB APIs - PARA O DIA A DIA
+Browser APIs que todo dev usa - Completo e direto
+================================================================================
+
+1. FETCH API - BASE DE TUDO
+--------------------------------------------------------------------------------
+-- GET SIMPLES
+fetch('https://api.exemplo.com/users')
+  .then(res => res.json())
+  .then(data => console.log(data))
+  .catch(err => console.error(err));
+
+-- GET COM ASYNC/AWAIT
+async function getUsers() {
+  const res = await fetch('/api/users');
+  if (!res.ok) throw new Error('Erro: ' + res.status);
+  const data = await res.json();
+  return data;
+}
+
+-- POST JSON
+fetch('/api/users', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ nome: 'Ana', email: 'ana@a.com' })
+});
+
+-- POST FORM DATA
+const formData = new FormData();
+formData.append('file', fileInput.files[0]);
+formData.append('nome', 'Ana');
+fetch('/upload', { method: 'POST', body: formData });
+
+-- HEADERS
+fetch('/api/data', {
+  headers: {
+    'Authorization': 'Bearer TOKEN',
+    'Content-Type': 'application/json',
+    'Accept': 'application/json'
+  }
+});
+
+const headers = new Headers();
+headers.append('Authorization', 'Bearer TOKEN');
+headers.get('Content-Type');
+headers.has('Authorization');
+
+-- REQUEST E RESPONSE
+const req = new Request('/api/data', { method: 'GET', headers: headers });
+const res = new Response(JSON.stringify({ok:true}), { status: 200, headers: { 'Content-Type':'application/json' }});
+res.ok; // true se status 200-299
+res.status; // 200, 404, 500
+res.statusText;
+res.headers;
+res.json(); res.text(); res.blob(); res.arrayBuffer(); res.formData();
+
+-- ABORT - CANCELAR REQUISICAO
+const controller = new AbortController();
+fetch('/api/long', { signal: controller.signal });
+controller.abort(); // cancela
+// com timeout
+const ctrl = new AbortController();
+setTimeout(() => ctrl.abort(), 5000);
+fetch('/api/data', { signal: ctrl.signal });
+
+-- FETCH COM TRY/CATCH COMPLETO
+async function safeFetch(url) {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    if (e.name === 'AbortError') console.log('Timeout ou abortado');
+    else console.error(e);
+  }
+}
+
+-- URL E URLSearchParams
+const url = new URL('https://api.exemplo.com/users');
+url.searchParams.append('page', '2');
+url.searchParams.append('limit', '10');
+url.searchParams.get('page');
+url.searchParams.set('page', '3');
+url.searchParams.toString(); // page=3&limit=10
+fetch(url);
+
+const params = new URLSearchParams({ nome: 'Ana', idade: '30' });
+
+
+2. DOM API - MANIPULACAO DIARIA
+--------------------------------------------------------------------------------
+-- SELETORES
+document.getElementById('meuId');
+document.getElementsByClassName('classe');
+document.getElementsByTagName('div');
+document.querySelector('.classe'); // primeiro
+document.querySelectorAll('.classe'); // todos NodeList
+document.querySelector('#app .item[data-id="10"]');
+
+-- CRIAR E INSERIR
+const div = document.createElement('div');
+div.textContent = 'Ola';
+div.innerHTML = '<b>Ola</b>';
+div.className = 'box active';
+div.classList.add('active'); div.classList.remove('box'); div.classList.toggle('hidden'); div.classList.contains('active');
+div.setAttribute('data-id', '123'); div.getAttribute('data-id'); div.removeAttribute('data-id');
+div.dataset.id; // pega data-id
+div.style.color = 'red'; div.style.backgroundColor = '#000';
+
+document.body.appendChild(div);
+parent.append(div); // moderno, aceita multiplos
+parent.prepend(div);
+parent.appendChild(div);
+element.before(outro); element.after(outro);
+element.remove();
+element.replaceWith(novoElemento);
+parent.insertBefore(novo, referencia);
+parent.replaceChild(novo, antigo);
+
+const clone = element.cloneNode(true); // true = deep clone
+
+-- NAVEGACAO
+element.parentElement; element.parentNode;
+element.children; element.childNodes;
+element.firstElementChild; element.lastElementChild;
+element.nextElementSibling; element.previousElementSibling;
+element.closest('.container'); // sobe ate achar
+element.matches('.ativo'); // verifica se bate com seletor
+element.contains(outro);
+
+-- CONTEUDO
+element.textContent; // texto puro, seguro
+element.innerText; // considera estilo
+element.innerHTML; // html
+element.outerHTML;
+input.value; input.checked; input.files;
+select.value; select.selectedIndex;
+
+-- TEMPLATE E FRAGMENT (PERFORMANCE)
+const frag = document.createDocumentFragment();
+for(let i=0;i<1000;i++){ frag.append(document.createElement('div')); }
+document.body.append(frag); // 1 reflow so
+
+const tpl = document.getElementById('meuTemplate');
+const clone2 = tpl.content.cloneNode(true);
+
+
+3. EVENTS API
+--------------------------------------------------------------------------------
+-- LISTENERS
+element.addEventListener('click', (e) => {
+  console.log(e.target, e.currentTarget);
+  e.preventDefault(); // nao faz acao padrao
+  e.stopPropagation(); // nao propaga
+});
+element.removeEventListener('click', minhaFuncao);
+element.onclick = (e) => {}; // jeito antigo, so 1
+
+-- EVENTOS COMUNS
+click, dblclick, contextmenu
+mousedown, mouseup, mousemove, mouseenter, mouseleave, mouseover
+keydown, keyup, keypress
+focus, blur, focusin, focusout
+input, change, submit, reset
+scroll, resize
+load, DOMContentLoaded, beforeunload, unload
+dragstart, dragover, drop
+touchstart, touchend, touchmove (mobile)
+wheel
+
+-- EVENT OBJECT
+e.target; // quem disparou
+e.currentTarget; // quem tem o listener
+e.type; // 'click'
+e.clientX, e.clientY; // posicao na viewport
+e.pageX, e.pageY; // posicao na pagina
+e.key; // 'Enter', 'a'
+e.code; // 'KeyA'
+e.ctrlKey, e.shiftKey, e.altKey, e.metaKey;
+e.preventDefault();
+e.stopPropagation(); e.stopImmediatePropagation();
+
+-- DELEGATION (MUITO USADO)
+document.getElementById('lista').addEventListener('click', (e) => {
+  if (e.target.matches('button.delete')) {
+    e.target.closest('li').remove();
+  }
+});
+
+-- CUSTOM EVENTS
+const meuEvento = new CustomEvent('meuEvento', { detail: { id: 123 } });
+element.dispatchEvent(meuEvento);
+element.addEventListener('meuEvento', (e) => console.log(e.detail.id));
+
+-- DISPATCH MANUAL
+element.click(); // simula click
+form.dispatchEvent(new Event('submit'));
+
+-- OPTIONS
+element.addEventListener('click', handler, { once: true }); // so 1 vez
+element.addEventListener('click', handler, { passive: true }); // nao chama preventDefault, bom para scroll
+element.addEventListener('click', handler, { capture: true });
+
+
+4. STORAGE APIS
+--------------------------------------------------------------------------------
+-- LOCALSTORAGE E SESSIONSTORAGE
+localStorage.setItem('user', JSON.stringify({id:1, nome:'Ana'}));
+const user = JSON.parse(localStorage.getItem('user'));
+localStorage.removeItem('user');
+localStorage.clear();
+localStorage.length; localStorage.key(0);
+sessionStorage.setItem('token', 'abc123'); // mesma API, mas morre ao fechar aba
+
+-- COOKIES (document.cookie API antiga)
+document.cookie = 'nome=Ana; max-age=3600; path=/; SameSite=Lax';
+document.cookie = 'token=abc; Secure; HttpOnly'; // HttpOnly so via servidor
+function getCookie(nome) {
+  return document.cookie.split('; ').find(row => row.startsWith(nome+'='))?.split('=')[1];
+}
+
+-- INDEXEDDB - BASICO PRATICO
+const req = indexedDB.open('minhaDB', 1);
+req.onupgradeneeded = (e) => {
+  const db = e.target.result;
+  if (!db.objectStoreNames.contains('users')) {
+    db.createObjectStore('users', { keyPath: 'id' });
+  }
+};
+req.onsuccess = (e) => {
+  const db = e.target.result;
+  const tx = db.transaction('users', 'readwrite');
+  const store = tx.objectStore('users');
+  store.add({ id: 1, nome: 'Ana' });
+  store.get(1).onsuccess = (ev) => console.log(ev.target.result);
+  store.getAll().onsuccess = (ev) => console.log(ev.target.result);
+  store.delete(1);
+};
+
+-- CACHE API (usado com Service Worker)
+caches.open('v1').then(cache => cache.addAll(['/','/style.css']));
+caches.match('/style.css').then(res => res.text());
+
+
+5. FORM E FILE APIS
+--------------------------------------------------------------------------------
+-- FORM DATA
+const form = document.querySelector('form');
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = new FormData(form);
+  data.get('email'); data.getAll('interesses');
+  data.has('nome'); data.set('idade','30'); data.append('foto', file);
+  console.log(Object.fromEntries(data)); // converte para objeto
+});
+
+-- FILE API
+const input = document.querySelector('input[type=file]');
+input.addEventListener('change', () => {
+  const file = input.files[0];
+  console.log(file.name, file.size, file.type);
+});
+
+-- FILE READER
+const reader = new FileReader();
+reader.onload = (e) => console.log(e.target.result);
+reader.readAsText(file); // como texto
+reader.readAsDataURL(file); // base64 para img preview
+reader.readAsArrayBuffer(file);
+
+-- DRAG AND DROP FILES
+dropZone.addEventListener('dragover', e => e.preventDefault());
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  const files = e.dataTransfer.files;
+});
+
+-- BLOB E URL
+const blob = new Blob(['conteudo'], { type: 'text/plain' });
+const urlBlob = URL.createObjectURL(blob); // cria url temporaria
+// usar em <a href=... download> ou <img src>
+URL.revokeObjectURL(urlBlob); // libera memoria
+
+
+6. OBSERVERS - PERFORMANCE E MODERNOS
+--------------------------------------------------------------------------------
+-- INTERSECTION OBSERVER - LAZY LOAD, INFINITO SCROLL
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      console.log('entrou na tela', entry.target);
+      entry.target.src = entry.target.dataset.src; // lazy image
+      io.unobserve(entry.target);
+    }
+  });
+}, { root: null, rootMargin: '0px', threshold: 0.5 });
+document.querySelectorAll('img[data-src]').forEach(img => io.observe(img));
+io.disconnect();
+
+-- RESIZE OBSERVER - DETECTA MUDANCA DE TAMANHO
+const ro = new ResizeObserver(entries => {
+  for(let entry of entries){
+    console.log(entry.contentRect.width, entry.contentRect.height);
+  }
+});
+ro.observe(document.querySelector('.box'));
+
+-- MUTATION OBSERVER - DETECTA MUDANCA NO DOM
+const mo = new MutationObserver(mutations => {
+  mutations.forEach(m => console.log(m.type, m.addedNodes));
+});
+mo.observe(document.body, { childList: true, subtree: true, attributes: true });
+mo.disconnect();
+
+
+7. CLIPBOARD, GEOLOCATION, OUTROS
+--------------------------------------------------------------------------------
+-- CLIPBOARD API
+navigator.clipboard.writeText('texto copiado').then(()=>console.log('copiado'));
+navigator.clipboard.readText().then(text => console.log(text));
+navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob(['oi'], {type:'text/plain'}) })]);
+
+-- GEOLOCATION
+navigator.geolocation.getCurrentPosition(
+  pos => console.log(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
+  err => console.error(err.message),
+  { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+);
+const watchId = navigator.geolocation.watchPosition(pos => console.log(pos));
+navigator.geolocation.clearWatch(watchId);
+
+-- NOTIFICATION API
+Notification.requestPermission().then(perm => {
+  if(perm === 'granted') new Notification('Titulo', { body: 'Mensagem', icon: '/icon.png' });
+});
+
+-- VIBRATION
+navigator.vibrate(200); // vibra 200ms
+navigator.vibrate([200,100,200]); // vibra, pausa, vibra
+
+-- FULLSCREEN
+element.requestFullscreen();
+document.exitFullscreen();
+document.fullscreenElement; // elemento em fullscreen ou null
+document.addEventListener('fullscreenchange', ()=>{});
+
+-- SCREEN E WINDOW
+window.innerWidth; window.innerHeight;
+window.scrollX; window.scrollY;
+window.scrollTo(0,0); window.scrollTo({ top: 100, behavior: 'smooth' });
+element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+screen.width; screen.height;
+window.devicePixelRatio;
+window.matchMedia('(max-width: 600px)').matches;
+window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+-- HISTORY E LOCATION
+history.pushState({page:1}, '', '/page1');
+history.replaceState({}, '', '/home');
+window.onpopstate = (e) => console.log(e.state);
+location.href; location.pathname; location.search; location.hash;
+location.reload(); location.assign('/nova'); location.replace('/nova');
+
+-- NAVIGATOR
+navigator.userAgent; navigator.language; navigator.languages;
+navigator.onLine; navigator.cookieEnabled;
+navigator.userAgentData; // novo
+
+
+8. WEBSOCKET, SSE, WORKERS
+--------------------------------------------------------------------------------
+-- WEBSOCKET - TEMPO REAL BIDIRECIONAL
+const ws = new WebSocket('wss://exemplo.com/socket');
+ws.onopen = () => ws.send(JSON.stringify({ tipo: 'auth', token: 'abc' }));
+ws.onmessage = (e) => console.log('msg', JSON.parse(e.data));
+ws.onclose = () => console.log('fechado');
+ws.onerror = (e) => console.error(e);
+ws.send('ola');
+ws.close();
+
+-- SERVER-SENT EVENTS (SSE) - TEMPO REAL SO SERVIDOR -> CLIENTE
+const sse = new EventSource('/api/stream');
+sse.onmessage = (e) => console.log(e.data);
+sse.addEventListener('customEvent', e => console.log(e.data));
+sse.close();
+
+-- WEB WORKER - THREAD PARALELA
+const worker = new Worker('worker.js');
+worker.postMessage({ num: 10 });
+worker.onmessage = (e) => console.log('resultado', e.data);
+worker.onerror = (e) => console.error(e);
+worker.terminate();
+// worker.js:
+// self.onmessage = (e) => { const r = e.data.num * 2; self.postMessage(r); };
+
+-- SERVICE WORKER - OFFLINE, CACHE, PWA
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').then(reg => console.log('registrado'));
+  navigator.serviceWorker.ready.then(reg => console.log('ready'));
+}
+// sw.js basico: self.addEventListener('fetch', e => { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))) });
+
+
+9. CANVAS, AUDIO, VIDEO
+--------------------------------------------------------------------------------
+-- CANVAS 2D
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+ctx.fillStyle = 'red'; ctx.fillRect(10,10,100,50);
+ctx.strokeStyle = 'blue'; ctx.strokeRect(10,10,100,50);
+ctx.beginPath(); ctx.arc(50,50,20,0,Math.PI*2); ctx.fill();
+ctx.clearRect(0,0,canvas.width, canvas.height);
+ctx.drawImage(img, 0, 0);
+ctx.font = '20px Arial'; ctx.fillText('Ola', 10, 50);
+canvas.toDataURL('image/png'); canvas.toBlob(blob => {});
+
+-- VIDEO E AUDIO ELEMENTS
+const video = document.querySelector('video');
+video.play(); video.pause();
+video.currentTime = 10; video.volume = 0.5; video.muted = true;
+video.requestPictureInPicture();
+video.addEventListener('timeupdate', ()=>{});
+video.addEventListener('ended', ()=>{});
+
+
+10. TRUQUES DO DIA A DIA - PRODUTIVIDADE
+--------------------------------------------------------------------------------
+-- DEBOUNCE PARA INPUT E RESIZE
+function debounce(fn, delay){
+  let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), delay); };
+}
+const busca = debounce((valor)=>{ fetch(`/api/search?q=${valor}`); }, 300);
+input.addEventListener('input', e => busca(e.target.value));
+
+-- THROTTLE PARA SCROLL
+function throttle(fn, limit){
+  let inThrottle; return (...args)=>{ if(!inThrottle){ fn(...args); inThrottle=true; setTimeout(()=>inThrottle=false, limit); } };
+}
+window.addEventListener('scroll', throttle(()=>console.log(window.scrollY), 200));
+
+-- COPY COM FALLBACK
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement('textarea'); ta.value=text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+}
+
+-- DETECTAR DARK MODE
+const isDark = window.matchMedia('(prefers-color-scheme: dark)');
+isDark.addEventListener('change', e => console.log(e.matches ? 'dark' : 'light'));
+
+-- LOCALSTORAGE COM EXPIRACAO
+function setWithExpiry(key, value, ttl){
+  const item = { value, expiry: Date.now()+ttl };
+  localStorage.setItem(key, JSON.stringify(item));
+}
+function getWithExpiry(key){
+  const item = JSON.parse(localStorage.getItem(key));
+  if(!item) return null;
+  if(Date.now() > item.expiry){ localStorage.removeItem(key); return null; }
+  return item.value;
+}
+
+-- FETCH COM RETRY
+async function fetchRetry(url, opts={}, retries=3){
+  for(let i=0;i<retries;i++){
+    try{ const r=await fetch(url, opts); if(!r.ok) throw new Error(r.status); return r; }
+    catch(e){ if(i===retries-1) throw e; await new Promise(res=>setTimeout(res, 1000*(i+1))); }
+  }
+}
+
+-- DOWNLOAD BLOB
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+-- PEGAR PARAMS DA URL
+const q = new URLSearchParams(location.search);
+const id = q.get('id');
+
+-- VERIFICAR ONLINE/OFFLINE
+window.addEventListener('online', ()=>console.log('online'));
+window.addEventListener('offline', ()=>console.log('offline'));
+
+-- PERFORMANCE
+performance.now(); // tempo alta precisao
+performance.mark('inicio'); performance.mark('fim');
+performance.measure('meuTempo','inicio','fim');
+console.log(performance.getEntriesByType('measure'));
+
+================================================================================
+DICAS FINAIS
+- Sempre use fetch + async/await + AbortController, esqueça XMLHttpRequest
+- Use querySelector/querySelectorAll, esqueça getElementById exceto performance critica
+- Use localStorage apenas para coisas pequenas (5MB limite), grande vai para IndexedDB
+- IntersectionObserver para lazy load e animacao ao entrar na tela, nao use scroll event
+- Delegation de eventos economiza memoria em listas grandes
+- Sempre sanitize innerHTML, prefira textContent para evitar XSS
+- Para PWA offline, combine Service Worker + Cache API + IndexedDB
+- WebSocket para chat/jogo tempo real, SSE para feed/notificacoes unidirecionais
+================================================================================

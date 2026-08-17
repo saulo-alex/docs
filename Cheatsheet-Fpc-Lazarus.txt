@@ -1,0 +1,706 @@
+CHEATSHEET FPC / LAZARUS - BIBLIOTECAS MAIS IMPORTANTES
+Para o dia a dia - Completo e direto ao ponto
+================================================================================
+
+1. RTL - RUN TIME LIBRARY - BASE DE TUDO
+--------------------------------------------------------------------------------
+StdErr, StdOut, StdIn
+-- SYSTEM - SEMPRE DISPONIVEL
+WriteLn('Ola');
+ReadLn(nome);
+Inc(i); Dec(i); Inc(i,5);
+Length(s); SetLength(arr, 10);
+Copy(s, 1, 5); Delete(s, 1, 3); Insert('abc', s, 2); // Delete e Insert é sempre in-place
+Pos('ana', 'Banana'); // retorna index (0 se nada)
+Trim, TrimLeft, TrimRight, UpCase, LowerCase, UpperCase // realiza cópia antes
+Assigned(ptr); // checa se ptr é não nulo (ptr != nil)
+New(ptr), Dispose(ptr), GetMem(ptr,len), FreeMem(ptr), ReallocMem(ptr) // len é o comprimento em bytes
+ParamCount, ParamStr(1) // argumentos apenas não o nome do programa, acesso a partir de 1
+
+-- SYSUTILS - ESSENCIAL
+uses SysUtils;
+
+-- Strings
+IntToStr(10); StrToInt('10'); StrToIntDef('abc', 0);
+FloatToStr(3.14); StrToFloat('3.14'); StrToFloatDef(val,default)
+BoolToStr(True, True); // 'True'
+Format('Nome %s tem %d anos', ['Ana', 30]);
+FormatFloat('0.00', 1234.5); // 1234.50
+StringReplace(s, 'a', 'b', [rfReplaceAll, rfIgnoreCase]); // todos os flags possíveis são esses; pode determinar máximo ocorrências
+AnsiCompareText, AnsiSameText, SameText
+QuotedStr('texto'); // joga aspas entre o contéudo
+
+-- Arquivos e Diretorios
+== procedural
+Assign(handler) Reset(handler) abre p\ leitura
+Rewrite(handler) abre p\ sobrescrita
+Append(handler) abre p\ escrita ao final
+Close(handler)
+Eof(handler) Eoln(handler) fim de arquivo e fim de linha
+Erase(handler) deleta o arquivo do disco
+FileSize(handler)
+Seek(handler)
+Truncate(handler) trunca na posição
+IOResult() guarda o código do último erro quando {$I-}
+Cada chamada reseta a flag para 0 (nenhum erro):
+ 2 - file not found; 3 - path not found
+ 4 - too many files opened; 5 - access denied
+ 16 - cannot remove directory
+ 100 - read error; 101 - write error
+ 102 - file not assigned; 103 - file not opened
+ 104 - file not opened for input; 105 - file not opened for output
+ tem muito mais...
+== acessórios
+FileExists('arq.txt'); DirectoryExists('c:\dados');
+CreateDir('nova'); ForceDirectories('a\b\c');
+DeleteFile('arq.txt'); RemoveDir('pasta'); RenameFile('old.txt','new.txt');
+ExtractFilePath('/a/b/c.txt'); // /a/b/
+ExtractFileName('/a/b/c.txt'); // c.txt
+ExtractFileExt('a.txt'); // .txt
+ExtractFileDir, ExtractFileDrive
+ChangeFileExt('a.txt','.pas');
+IncludeTrailingPathDelimiter('c:\pasta'); // c:\pasta\
+ExcludeTrailingPathDelimiter
+GetCurrentDir; SetCurrentDir('c:\');
+FindFirst, FindNext, FindClose // listar arquivos
+DiskSize, DiskFree
+
+-- SYSTEM.IOUTILS (FPC 3.2+) - MODO DELPHI
+uses IOUtils;
+
+TFile.Exists('arq.txt'); TFile.ReadAllText('arq.txt'); TFile.WriteAllText('arq.txt', 'ola');
+TFile.Copy('a.txt','b.txt'); TFile.Delete('a.txt'); TFile.Move
+TDirectory.Exists('pasta'); TDirectory.CreateDirectory('pasta'); TDirectory.GetFiles('c:\');
+TPath.Combine('c:\pasta','arq.txt'); TPath.GetFileName, GetExtension, GetDirectoryName
+
+-- TSTREAM - BASE PARA ARQUIVOS E MEMORIA
+var FS: TFileStream;
+FS := TFileStream.Create('arq.txt', fmCreate); // fmOpenRead, fmOpenWrite, fmOpenReadWrite
+FS.WriteBuffer('ola', 3); FS.ReadBuffer(buf, 10);
+FS.Size; FS.Position := 0; FS.Seek(0, soFromBeginning);
+FS.CopyFrom(outroStream, 0); // copia tudo
+FS.Free;
+
+var MS: TMemoryStream;
+MS := TMemoryStream.Create;
+MS.LoadFromFile('arq.txt'); MS.SaveToFile('arq.txt');
+MS.LoadFromStream(FS); MS.SetSize(0);
+MS.Memory; // ponteiro para dados
+
+var SS: TStringStream;
+SS := TStringStream.Create('texto inicial');
+SS.DataString; // pega string
+SS.WriteString(' mais texto');
+
+-- TIniFile / TMemIniFile
+uses IniFiles;
+var Ini: TIniFile;
+Ini := TIniFile.Create('config.ini');
+Ini.WriteString('Seccao','chave','valor');
+Ini.WriteInteger('Seccao','idade',30);
+Ini.WriteBool('Seccao','ativo', True);
+Ini.ReadString('Seccao','chave','padrao');
+Ini.ReadInteger('Seccao','idade',0);
+Ini.EraseSection('Seccao'); Ini.DeleteKey('Seccao','chave');
+Ini.Free;
+
+
+
+-- Data/Hora ver dateutils,sysutils,clocale
+Importante: inclua sempre a unit clocale como primeiro do `uses` para corretamente pegar o locale
+TDateTime - tipo representa um timestamp
+DateTimeToStr(datetime)
+== obtenção
+Now() data e hora, Date() data, Time() hora
+Today() data, Yesterday() data anterior, Tomorrow() data amanhã
+YearOf(datetime) MonthOf(datetime) DayOf(datetime)
+HourOf(datetime) MinuteOf(datetime) SecondOf(datetime)
+DayOfWeek(datetime) 1(seg)-7(dom)
+ marcos iniciais:
+StartOfTheDay(datetime) EndOfTheDay(datetime)
+StartOfTheMonth(datetime) EndOfTheMonth(datetime)
+StartOfTheYear(datetime) EndOfTheYear(datetime)
+== criação
+EncodeDate(y,m,d)
+EncodeTime(h,m,s,ms)
+EncodeDateTime(y,mon,d,h,min,s,ms)
+== cálculos
+IncDay(datetime, delta) IncMonth(datetime, delta) IncYear(datetime, delta)
+IncHour(datetime, delta) IncMinute(datetime, delta) IncSecond(datetime, delta)
+DaysBetween(dt1, dt2) HoursBetween(dt1, dt2) MinutesBetween(dt1, dt2) MilliSecondsBetween(dt1, dt2)
+== utilitários
+IsLeapYear(year) inteiro
+IsInLeapYear(datetime)
+DayOfTheYear(datetime)
+StrToDate('16/08/2026'); StrToDateTime
+FormatDateTime('dd/mm/yyyy hh:nn:ss', Now); // nn = minuto
+FormatDateTime('yyyy-mm-dd', Date);
+
+-- Classes auxiliares (trabalham com Pointer)
+TStringList, TList, TObjectList
+
+-- EXCEÇÕES
+Exige {$mode objfpc} ou {$mode delphi}
+raise Exception.Create('mensagem de erro');
+Algumas úteis:
+EConvertError - conversao falhou
+EInOutError - 90% dos erros de arquivo (Reset, Rewrite, FileCreate, TFileStream)
+EAccessViolation - acessou nil ou memoria invalida
+EDivByZero - 10 div 0
+EZeroDivide - 10.0 / 0.0 (precisa desmascarar com SetExceptionMask)
+ERangeError - a[10] em array[1..2] - precisa {$R+}
+EOverflow - estouro de inteiro - precisa {$Q+}
+EListError - TStringList / TList indice invalido
+EStringListError - TStringList erro de operacao
+EStreamError - TStream Read/Write falhou
+== formato try..except
+try
+    {code}
+except
+    on Ex: Type do {code};
+    on Ex: Type do {code};
+    else {code};
+end;
+== formato try..finally
+try
+    {code}
+finally
+    {dispose_code}
+end;
+== formato try..except..finally (obrigatório aninhamento)
+try
+    try
+        {code}
+    except
+        on: {code}
+        [else {code}]
+    end;
+finally:
+    {dispose_code}
+end;
+
+-- STRUTILS - STRINGS UTEIS
+uses StrUtils;
+
+ContainsText(s, 'ana'); // case insensitive
+ContainsStr(s, 'Ana'); // case sensitive
+StartsText('Ola', 'Ola mundo'); EndsText('mundo', 'Ola mundo');
+AnsiContainsText, AnsiStartsText, AnsiEndsText
+LeftStr('Ola mundo', 3); // Ola
+RightStr('Ola mundo', 5); // mundo
+MidStr('Ola mundo', 5, 3); // mun
+PosEx('a', 'banana', 3); // procura a partir da pos 3
+ReverseString('abc'); // cba
+DuplicarString, NPos, ReplaceText
+SplitString('a,b,c', ','); // retorna TStringArray
+IfThen(cond, 'sim', 'nao'); // if ternario para string
+
+-- MATH - MATEMATICA
+uses Math;
+
+Abs(-10); Floor(3.7); Ceil(3.2); Trunc(3.7); Round(3.6);
+Int(3.7); Frac(3.7);
+Sqr(5); Sqrt(9); Power(2,3); Exp(1); Ln(10); Log10(100);
+Sin, Cos, Tan, ArcSin, ArcCos, ArcTan
+Max(10,20); Min(10,20); MaxIntValue([1,5,3]); MinValue([1,5,3]);
+IfThen(cond, 10, 20); // versao numerica
+InRange(5, 1, 10); // esta entre 1 e 10?
+EnsureRange(15, 1, 10); // limita entre 1 e 10 => 10
+RandomRange(1,100); Random; Randomize;
+
+2. CLASSES - ESTRUTURA DE DADOS DO DIA A DIA
+--------------------------------------------------------------------------------
+uses Classes;
+
+-- TSTRINGLIST - MAIS USADO DO FPC
+var SL: TStringList;
+SL := TStringList.Create;
+SL.Add('linha 1');
+SL.Add('linha 2');
+SL.AddStrings(outraLista);
+SL.Text := 'linha1'#13#10'linha2'; // seta texto completo
+SL.LoadFromFile('arq.txt'); SL.SaveToFile('arq.txt');
+SL.Sorted := True; SL.Duplicates := dupIgnore; // nao repete
+SL.CaseSensitive := False;
+SL.IndexOf('linha 1'); // posicao ou -1
+SL.Delete(0); SL.Clear; SL.Count;
+SL.Values['chave'] := 'valor'; // como dicionario chave=valor
+SL.ValueFromIndex[0]; SL.Names[0]; // parte antes do =
+SL.Delimiter := ','; SL.DelimitedText := 'a,b,c';
+for s in SL do WriteLn(s);
+SL.Free;
+
+-- TLIST - LISTA DE PONTEIROS
+var L: TList;
+L := TList.Create;
+L.Add(Pointer(obj)); L.Count; L.Items[0]; L.Delete(0); L.Clear; L.Free;
+
+-- TOBJECTLIST - LISTA QUE LIBERA OBJETOS
+var OL: TObjectList;
+OL := TObjectList.Create(True); // True = OwnsObjects, libera auto
+OL.Add(TMeuObj.Create); OL.Free; // ja libera tudo
+
+-- TFPList, TFPObjectList - versao mais rapida FPC
+
+3. FGL E GENERICS - COLECOES TIPADAS
+--------------------------------------------------------------------------------
+-- FGL - MAIS COMPATIVEL E SIMPLES FPC
+uses fgl;
+
+type
+  TListaInt = specialize TFPGList<Integer>;
+  TMapaStringInt = specialize TFPGMap<String, Integer>;
+  TListaObj = specialize TFPGObjectList<TMeuObj>;
+
+var Lista: TListaInt;
+Lista := TListaInt.Create;
+Lista.Add(10); Lista.Add(20); Lista[0]; Lista.Count; Lista.Sort; Lista.Free;
+
+var Mapa: TMapaStringInt;
+Mapa := TMapaStringInt.Create;
+Mapa.Add('Ana', 30); Mapa.KeyData['Ana']; // 30
+Mapa.IndexOf('Ana'); Mapa.TryGetData('Ana', idade);
+
+-- GENERICS.COLLECTIONS - ESTILO DELPHI (FPC 3.2+)
+uses Generics.Collections, Generics.Defaults;
+
+type
+  TListInt = specialize TList<Integer>;
+  TDict = specialize TDictionary<String, String>;
+  TObjList = specialize TObjectList<TMeuObj>;
+
+var L: TList<Integer>;
+L := TList<Integer>.Create;
+L.Add(10); L.AddRange([1,2,3]); L.Contains(10); L.IndexOf(10); L.Sort; L.Reverse;
+
+var D: TDictionary<String, Integer>;
+D := TDictionary<String, Integer>.Create;
+D.Add('Ana', 30); D['Bia'] := 25; // adiciona ou altera
+D.ContainsKey('Ana'); D.TryGetValue('Ana', valor); D.Remove('Ana');
+for var Pair in D do WriteLn(Pair.Key, Pair.Value);
+
+-- TQueue, TStack
+var Fila: TQueue<String>; Pilha: TStack<Integer>;
+Fila.Enqueue('a'); Fila.Dequeue; Fila.Peek;
+Pilha.Push(10); Pilha.Pop; Pilha.Peek;
+
+
+4. JSON - FPJSON
+--------------------------------------------------------------------------------
+uses fpjson, jsonparser, jsonscanner;
+
+-- CRIAR JSON
+var Obj: TJSONObject; Arr: TJSONArray;
+Obj := TJSONObject.Create;
+Obj.Add('nome', 'Ana');
+Obj.Add('idade', 30);
+Obj.Add('ativo', True);
+Obj.Add('saldo', 100.50);
+Obj.Add('nulo', TJSONNull.Create);
+Arr := TJSONArray.Create; Arr.Add('item1'); Arr.Add(10);
+Obj.Add('lista', Arr);
+WriteLn(Obj.AsJSON); // {"nome":"Ana",...}
+WriteLn(Obj.FormatJSON); // formatado bonito
+Obj.Free;
+
+-- LER JSON
+var Data: TJSONData; Obj2: TJSONObject;
+Data := GetJSON('{"nome":"Ana","idade":30}');
+Obj2 := TJSONObject(Data);
+Obj2.Get('nome',''); // 'Ana' com default
+Obj2.Get('idade',0); // 30
+Obj2.Integers['idade']; Obj2.Strings['nome']; Obj2.Booleans['ativo'];
+Obj2.Find('nome'); Obj2.IndexOfName('nome');
+Data.Free;
+
+-- ARQUIVO JSON
+var SL: TStringList; J: TJSONData;
+SL := TStringList.Create; SL.LoadFromFile('dados.json');
+J := GetJSON(SL.Text); SL.Free;
+// usa J
+J.Free;
+
+-- JSON PARA OBJETO COM RTTI (FPC 3.0+)
+uses fpjsonrtti;
+var Streamer: TJSONStreamer; DeStreamer: TJSONDeStreamer;
+Streamer := TJSONStreamer.Create(nil);
+jsonString := Streamer.ObjectToJSONString(meuObjeto);
+Streamer.Free;
+
+
+5. HTTP CLIENT - FPHTTPCLIENT
+--------------------------------------------------------------------------------
+uses fphttpclient, fpjson;
+
+-- GET SIMPLES
+var Client: TFPHTTPClient; Resp: String;
+Client := TFPHTTPClient.Create(nil);
+Resp := Client.Get('https://api.exemplo.com/users');
+WriteLn(Resp);
+Client.Free;
+
+-- GET COM PARAMS E HEADERS
+Client := TFPHTTPClient.Create(nil);
+Client.AddHeader('Authorization','Bearer TOKEN');
+Client.AddHeader('Accept','application/json');
+Client.AllowRedirect := True;
+Client.ConnectTimeout := 5000; Client.IOTimeout := 5000;
+Resp := Client.Get('https://api.com/users?page=2');
+
+-- POST JSON
+Client := TFPHTTPClient.Create(nil);
+Client.AddHeader('Content-Type','application/json');
+Resp := Client.Post('https://api.com/users', '{"nome":"Ana"}');
+
+-- POST FORM
+Client := TFPHTTPClient.Create(nil);
+Resp := Client.FormPost('https://api.com/login', 'user=ana&pass=123');
+
+-- DOWNLOAD ARQUIVO
+Client := TFPHTTPClient.Create(nil);
+Client.Get('https://site.com/arquivo.zip', 'c:\arquivo.zip');
+
+-- COM STREAM
+var FS: TFileStream;
+FS := TFileStream.Create('saida.json', fmCreate);
+Client.Get('https://api.com/data', FS);
+FS.Free;
+
+-- TRATAR ERROS
+try
+  Resp := Client.Get('https://api.com');
+except
+  on E: EHTTPClient do WriteLn('Erro HTTP: '+E.Message+' Status:'+IntToStr(Client.ResponseStatusCode));
+end;
+
+
+6. LCL - LAZARUS COMPONENT LIBRARY - VISUAL
+--------------------------------------------------------------------------------
+-- FORMS
+uses Forms;
+
+Form1.Caption := 'Minha Janela';
+Form1.Width := 800; Form1.Height := 600;
+Form1.Show; Form1.ShowModal; Form1.Hide; Form1.Close;
+Form1.Position := poScreenCenter; // poDesigned, poMainFormCenter
+Application.CreateForm(TForm1, Form1);
+Application.Run; Application.Terminate;
+Screen.Forms[0]; Screen.ActiveForm;
+Form.OnCreate, OnShow, OnClose, OnDestroy, OnResize
+
+-- CONTROLS BASE
+Control.Enabled := True; Control.Visible := True;
+Control.Left; Control.Top; Control.Width; Control.Height;
+Control.Align := alTop; // alNone, alTop, alBottom, alLeft, alRight, alClient
+Control.Anchors := [akLeft, akTop, akRight]; // ancoragem
+Control.Parent; Control.Controls; Control.ControlCount;
+Control.SetFocus; Control.Invalidate; // redesenha
+
+-- STDCTRLS - COMPONENTES BASICOS
+uses StdCtrls;
+
+Button1.Caption := 'Clique'; Button1.OnClick := @Button1Click;
+Button1.Enabled := False;
+
+Label1.Caption := 'Texto'; Label1.Font.Color := clRed;
+
+Edit1.Text := 'digite'; Edit1.TextHint := 'placeholder';
+Edit1.ReadOnly := True; Edit1.PasswordChar := '*'; Edit1.MaxLength := 10;
+Edit1.SelStart; Edit1.SelLength; Edit1.SelText;
+
+Memo1.Lines.Add('linha'); Memo1.Lines.LoadFromFile('arq.txt'); Memo1.Lines.SaveToFile('a.txt');
+Memo1.Clear; Memo1.Lines.Text; Memo1.WordWrap := True; Memo1.ScrollBars := ssVertical;
+
+CheckBox1.Checked := True; CheckBox1.State := cbChecked; // cbUnchecked, cbGrayed
+
+RadioButton1.Checked;
+
+ComboBox1.Items.Add('Item 1'); ComboBox1.Items.CommaText := 'a,b,c';
+ComboBox1.ItemIndex := 0; // -1 nenhum
+ComboBox1.Text; ComboBox1.Items[ComboBox1.ItemIndex];
+
+ListBox1.Items.Add('item'); ListBox1.ItemIndex; ListBox1.MultiSelect := True;
+ListBox1.SelCount; ListBox1.Selected[0];
+
+-- EXTCTRLS
+uses ExtCtrls;
+
+Panel1.Caption := ''; Panel1.BevelOuter := bvNone; Panel1.Color := clWhite;
+
+Image1.Picture.LoadFromFile('foto.jpg'); Image1.Stretch := True; Image1.Proportional := True;
+
+Timer1.Interval := 1000; // ms
+Timer1.Enabled := True;
+Timer1.OnTimer := @Timer1Timer;
+
+-- COMCTRLS
+uses ComCtrls;
+
+PageControl1.ActivePage := TabSheet1; PageControl1.PageCount;
+
+ListView: ListView1.Items.Add.Caption := 'col1'; ListView1.Items[0].SubItems.Add('col2');
+ListView1.ViewStyle := vsReport; // vsList, vsIcon
+
+TreeView: TreeView1.Items.Add(nil, 'Root'); TreeView1.Items.AddChild(Node, 'Filho');
+
+ProgressBar1.Position := 50; ProgressBar1.Max := 100; ProgressBar1.Min := 0;
+
+StatusBar1.Panels[0].Text := 'Pronto';
+
+-- DIALOGS
+uses Dialogs;
+
+ShowMessage('Ola mundo');
+MessageDlg('Confirma?', mtConfirmation, [mbYes, mbNo], 0);
+if MessageDlg('Excluir?', mtWarning, [mbYes, mbNo], 0) = mrYes then DeleteFile;
+InputBox('Titulo','Digite nome:','padrao');
+InputQuery('Titulo','Prompt', valorString);
+
+OpenDialog1.Execute; // retorna True se selecionou
+OpenDialog1.FileName; OpenDialog1.Files; // multiplos
+SaveDialog1.Execute;
+SelectDirectory('Selecione','', dir);
+OpenDialog1.Filter := 'Texto|*.txt|Todos|*.*';
+
+-- GRAPHICS
+uses Graphics;
+
+Canvas.Pen.Color := clRed; Canvas.Pen.Width := 2; Canvas.Pen.Style := psSolid;
+Canvas.Brush.Color := clBlue; Canvas.Brush.Style := bsSolid;
+Canvas.Font.Name := 'Arial'; Canvas.Font.Size := 12;
+Canvas.Rectangle(10,10,100,50); Canvas.Ellipse(10,10,100,100);
+Canvas.Line(0,0,100,100); Canvas.TextOut(10,10,'texto');
+Canvas.Draw(0,0, Bitmap); Canvas.StretchDraw(Rect, Bitmap);
+
+
+7. ARQUIVOS E DIRETORIOS - FILEUTIL
+--------------------------------------------------------------------------------
+uses FileUtil, LazFileUtils;
+
+FileExistsUTF8, DirectoryExistsUTF8, FindAllFiles, FindAllDirectories
+CopyFile('orig.txt','dest.txt'); // do FileUtil
+DeleteFileUTF8, RenameFileUTF8
+CreateDirUTF8, ForceDirectoriesUTF8
+FileSize('arq.txt'); // Int64
+GetFileSize('arq.txt');
+SearchFileInPath('notepad.exe','',GetEnvironmentVariable('PATH'),';',Found);
+GetTempFileName, GetTempDir
+ReadFileToString('arq.txt'); WriteStringToFile('arq.txt','conteudo', False);
+FileIsText, FileIsExecutable
+
+-- LAZUTF8 - UTF8 NO LAZARUS
+uses LazUTF8;
+
+UTF8Length('Ola'); UTF8Copy('Ola mundo',1,3); UTF8Pos('mundo','Ola mundo');
+UTF8UpperCase, UTF8LowerCase, UTF8Trim
+UTF8ToSys, SysToUTF8, UTF8ToAnsi, AnsiToUTF8
+
+
+8. BANCO DE DADOS - SQLDB
+--------------------------------------------------------------------------------
+uses sqldb, sqlite3conn, pqconnection, mysqlconn, DB, BufDataset;
+
+-- SQLITE EXEMPLO COMPLETO
+var Conn: TSQLite3Connection; Trans: TSQLTransaction; Query: TSQLQuery;
+Conn := TSQLite3Connection.Create(nil);
+Conn.DatabaseName := 'banco.db';
+Trans := TSQLTransaction.Create(nil); Trans.DataBase := Conn;
+Conn.Transaction := Trans;
+Conn.Connected := True;
+
+Query := TSQLQuery.Create(nil);
+Query.DataBase := Conn; Query.Transaction := Trans;
+Query.SQL.Text := 'SELECT * FROM users WHERE status=:status';
+Query.ParamByName('status').AsString := 'active';
+Query.Open;
+while not Query.EOF do
+begin
+  WriteLn(Query.FieldByName('nome').AsString);
+  Query.Next;
+end;
+Query.Close;
+
+-- INSERT
+Query.SQL.Text := 'INSERT INTO users (nome,email) VALUES (:nome,:email)';
+Query.ParamByName('nome').AsString := 'Ana';
+Query.ParamByName('email').AsString := 'ana@a.com';
+Query.ExecSQL;
+Trans.Commit;
+
+-- UPDATE/DELETE
+Query.SQL.Text := 'UPDATE users SET nome=:nome WHERE id=:id';
+Query.ExecSQL;
+Trans.CommitRetaining; // commit mas mantem transacao aberta
+
+Query.Free; Trans.Free; Conn.Free;
+
+-- CAMPOS
+Query.FieldByName('id').AsInteger; AsString; AsFloat; AsDateTime; AsBoolean; AsCurrency
+Query.Fields[0].AsString; Query.FieldCount
+Query.FieldByName('nome').IsNull; Query.FieldByName('nome').Value
+
+-- DATASET NAVEGACAO
+Query.First; Query.Last; Query.Next; Query.Prior; Query.EOF; Query.BOF;
+Query.RecordCount; // pode ser lento
+Query.Locate('nome','Ana',[]); // procura
+Query.Filter := 'idade > 18'; Query.Filtered := True;
+
+-- TDBGRID E DATASOURCE NO LCL
+DataSource1.DataSet := Query;
+DBGrid1.DataSource := DataSource1;
+
+
+9. THREADS E PROCESSOS
+--------------------------------------------------------------------------------
+uses Classes, Process;
+
+-- THREAD SIMPLES
+type TMinhaThread = class(TThread)
+  protected
+    procedure Execute; override;
+end;
+
+procedure TMinhaThread.Execute;
+begin
+  while not Terminated do
+  begin
+    // trabalho
+    Sleep(100);
+    Synchronize(@AtualizaTela); // chama na thread principal
+    Queue(@AtualizaTela); // async na principal
+  end;
+end;
+
+var T: TMinhaThread;
+T := TMinhaThread.Create(True); // True = suspensa
+T.FreeOnTerminate := True;
+T.Start; // ou T.Resume em FPC antigo
+T.Terminate; T.WaitFor;
+
+-- TProcess - EXECUTAR PROGRAMA EXTERNO
+var P: TProcess;
+P := TProcess.Create(nil);
+P.Executable := 'ls'; P.Parameters.Add('-la');
+P.Options := [poWaitOnExit, poUsePipes];
+P.Execute;
+WriteLn(P.Output.ReadAnsiString);
+P.Free;
+
+-- PROCESSO COM SAIDA
+P := TProcess.Create(nil);
+P.Executable := 'python'; P.Parameters.Add('script.py');
+P.Options := [poUsePipes, poWaitOnExit];
+P.Execute;
+var SL: TStringList; SL := TStringList.Create;
+SL.LoadFromStream(P.Output);
+WriteLn(SL.Text);
+
+
+10. RTTI, REGEX, XML
+--------------------------------------------------------------------------------
+-- RTTI - REFLEXAO
+uses TypInfo, RTTI, Rtti;
+
+GetPropValue(obj, 'Nome'); SetPropValue(obj, 'Nome', 'Ana');
+GetPropInfo(obj, 'Nome');
+GetEnumName(TypeInfo(TAlign), Ord(alClient)); // 'alClient'
+GetEnumValue(TypeInfo(TAlign), 'alClient');
+
+-- REGEX - RegExpr
+uses RegExpr;
+
+var R: TRegExpr;
+R := TRegExpr.Create;
+R.Expression := '\d+';
+if R.Exec('abc123def') then
+  WriteLn(R.Match[0]); // 123
+R.ExecNext; // proximo match
+R.Replace('abc123def456', 'X', True); // abcXdefX
+R.Free;
+
+-- XML
+uses DOM, XMLRead, XMLWrite;
+
+var Doc: TXMLDocument; Root, Node: TDOMNode;
+ReadXMLFile(Doc, 'arq.xml');
+Root := Doc.DocumentElement;
+Node := Root.FindNode('nome');
+WriteLn(Node.TextContent);
+Doc.Free;
+
+-- Criar XML
+Doc := TXMLDocument.Create;
+Root := Doc.CreateElement('root');
+Doc.AppendChild(Root);
+Node := Doc.CreateElement('item'); TDOMElement(Node).SetAttribute('id','1');
+Node.TextContent := 'valor'; Root.AppendChild(Node);
+WriteXMLFile(Doc, 'saida.xml');
+Doc.Free;
+
+
+11. LAZARUS IDE - DICAS RAPIDAS
+--------------------------------------------------------------------------------
+-- Atalhos
+Ctrl+Space = completar codigo
+Ctrl+Shift+C = criar metodo/classe a partir da declaracao
+Ctrl+Shift+Up = alterna interface/implementation
+Alt+Up/Down = move linha
+Ctrl+D = duplicar linha
+Ctrl+/ = comentar
+F12 = alterna Form/Unit
+Shift+F12 = lista de forms
+Ctrl+G = goto linha
+Ctrl+F = buscar, Ctrl+Shift+F = buscar em arquivos
+
+-- Estrutura Unit
+unit MinhaUnit;
+{$mode objfpc}{$H+}
+interface
+uses Classes, SysUtils;
+type TMinhaClasse = class
+private
+  FNome: String;
+public
+  constructor Create;
+  property Nome: String read FNome write FNome;
+end;
+implementation
+constructor TMinhaClasse.Create;
+begin
+  inherited Create;
+  FNome := '';
+end;
+end.
+
+-- Modos FPC
+{$mode objfpc} // padrao Lazarus, usa @ para ponteiro de metodo
+{$mode delphi} // compativel Delphi, sem @ no OnClick
+{$mode tp} // Turbo Pascal
+{$H+} // String = AnsiString (longa), sem isso String = ShortString
+{$J-} // constantes nao podem ser alteradas
+
+-- Compilacao Condicional
+{$IFDEF WINDOWS} WriteLn('Windows'); {$ENDIF}
+{$IFDEF UNIX} WriteLn('Linux'); {$ENDIF}
+{$IFDEF LCL} // esta no Lazarus LCL {$ENDIF}
+{$IF FPC_FULLVERSION >= 30200} // verifica versao {$ENDIF}
+
+-- Pacotes importantes
+LCL = visual
+FCL = classes nao visuais (json, db, net)
+RTL = runtime
+LazUtils = FileUtil, LazUTF8, LazFileUtils
+SynEdit = editor com highlight (usado na IDE)
+
+================================================================================
+DICAS FINAIS
+- Sempre FreeAndNil(obj) em try..finally
+- Use TStringList para tudo que e lista de string, e muito otimizado
+- Para UTF8 no Windows, sempre use funcoes UTF8 do LazUtils, nao SysUtils cru
+- fphttpclient ja vem no FPC, nao precisa Synapse/Indy para http simples
+- Use TFPObjectList com OwnsObjects=True para nao ter leak
+- No LCL, nunca acesse componente visual de dentro de Thread sem Synchronize
+- SQLite com SQLDB e zero config, ideal para desktop
+- Para cross-platform, evite usar \ ou / fixo, use TPath.Combine e PathDelim
+- {$mode objfpc}{$H+} no topo de toda unit
+================================================================================
