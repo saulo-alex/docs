@@ -1,0 +1,26 @@
+## XP (Extreme Programming)
+ - Publicado por Kent Beck em 1999
+ - Conjunto de valores, príncipios e práticas
+   - Valores são universais e abstratos na qual definem um norte à equipe: comunicação, simplicidade, feedback, coragem, respeito e qualidade de vida
+   - Princípios são valores aplicados: humanidade, economicidade, benefícios mútuos, melhorias contínuas, falhas acontecem, baby steps e responsabilidade social
+   - Práticas:
+     - Design incremental: design prévio só é necessário quando se demonstrar realmente importante
+     - Builds automatizados: nenhuma intervenção humana
+     - Integração Contínua (CI): integração imediata ao respositório central; menor chances de bugs na integração das partes
+     - Testes automatizados
+     - Desenvolvimento Dirigido por Testes (TDD): escrever testes antes de codificar o método ou função
+     - O código é coletivo para equipe: qualquer um pode alterar, porém haverá responsabilidade disso; a ideia é se consegue resolver, resolva o quanto antes!
+   - Pessoas
+     - stackholder(s): todos os clientes diretamente ou indiretamente envolvidos na concretização do projeto
+     - desenvolvedor(es)
+     - representante dos clientes (RC, ou customer): alguém que saiba do problema vindo dos clientes; validará tudo que for entregue
+   - Artefatos
+     - user story (estória de usuário): a ideia rascunhada e resumida de uma funcionalidade
+     - sua duração é estimada em story points, que normalmente seguem a sequência de fibonacci 1,2,3,5,8,11...
+     - iteração: um conjunto de user stories que serão implementados em um ciclo pré-determinado; normalmente algumas semanas
+     - release: um conjunto de iterações que permitem entregar uma parte usável do sistema ao cliente; normalmente alguns meses
+     - velocidade: o valor estatístico de story points que os desenvolvedores conseguem garantir por iteração 
+   - Eventos
+     - planning poker: o RC lista por sua prioridade as user stories, e uma a uma é debatido entre desenvolvedores a fim do concenso de uma estimativa final para a duração de cada em story points.
+     - planejamento da iteração: cada user story é quebrado em tarefas, que são a concretização técnica do que é necessário fazer a fim de implementar uma funcionalidade; cada tarefa é normalmente finalizada em poucos dias;
+     - planning game (planejamento de release): o total ordenado de user stories espalhadas entre iterações e releases 
