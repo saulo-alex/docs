@@ -1395,9 +1395,6 @@ Referências para trás (retroreferências ou retrovisores):
 
 Retorna 0 se houve match e 1 quando não; 2 se houve erro!
 
-```bash
-```
-
 ## sed
 
 Editor de *stream* para transformação e filtragem
