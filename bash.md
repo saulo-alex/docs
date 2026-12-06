@@ -1323,8 +1323,9 @@ São suportados três formatos de expressões regulares:
 
 Um padrão é qualquer coisa: um caractere; uma lista; uma sequência de caracteres agrupado.
 
-Os caracteres `.?+*` são especiais, ou seja são **metacaracteres** e são parte da gramática da linguagem; para usá-los como
-sãos devem ser escapados com barra, ex.: `\.` ou `\?`. Qualquer caractere fora dessa lista é ordinário.
+Sejam os caracteres `.+*?{}()[]|`, eles são especiais da linguagem ou seja são metacaracteres.
+
+Qualquer outro são caracteres ordinários.
 
 - `.` um caractere **qualquer**; casa qualquer caractere incluindo um branco!
 - `?` padrão anterior é **opcional**; zero ou uma ocorrências
@@ -1371,7 +1372,16 @@ Referências para trás (retroreferências ou retrovisores):
 - `\1` a `\9` referencia o n-ézimo padrão de grupo definido anteriormente na expressão
 
 **Dicas rápidas:**
-  - A diferença entre **BRE** e **ERE** é que **os caracteres `?+{|()` não são especiais no BRE**, devendo ser usados escapados para serem usados como metacaracteres. Ex.: `\{2,}`, `[a-z]\+` ou `\(a\{3,5}\)`. Veja que o `}` não perde seu significado especial e pode ser ser usado como é, ex.: `\{2,3}`.
+  - A diferença entre **BRE** e **ERE** está em como alguns metacaracteres devem ser escritos:
+    |Caractere|BRE|ERE|
+    |-----------------|
+    |`.`|`.`|`.`|
+    |`+`|`\+`|`+`|
+    |`?`|`\?`|`?`|
+    |`{`|`\{`|`{`|
+    |`}`|`\}`|`}`|
+    |`(`|`\(`|`(`|
+    |`)`|`\)`|`)`|
   - Toda classe POSIX deve ser escrito dentro de uma lista. Ex.: `[[:alnum:]]`
   - Não há como no **ERE** ou no **BRE** ter mais que 10 retrovisores!
   - O **`grep` é guloso** (_greedy_) por padrão no comportamento de seus quantificadores, tentando realizar o casamento na maior entrada possível.
