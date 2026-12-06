@@ -1303,7 +1303,8 @@ find /boot -used +365 2>/dev/null
 
 ## grep
 
-Verifica a entrada em busca de ocorrências definidas por expressões regulares (ou *regex*)
+Verifica a entrada em busca de ocorrências definidas por expressões regulares (ou *regex*). Por padrão, varre a linha da entrada e mostra todas as ocorrências
+que foram encontradas e não apenas a primeira.
 
 São suportados três formatos de expressões regulares:
 
