@@ -1320,60 +1320,73 @@ São suportados três formatos de expressões regulares:
 
 ### Gramática
 
-Os caracteres `.?*+{|()[\^$` são especiais, ou seja, são metacaracteres
+Um padrão é qualquer coisa: um caractere; uma lista; uma sequência de caracteres agrupado.
 
-Qualquer outro é ordinário
+Os caracteres `.?+*` são especiais, ou seja são **metacaracteres** e são parte da gramática da linguagem; para usá-los como
+sãos devem ser escapados com barra, ex.: `\.` ou `\?`. Qualquer caractere fora dessa lista é ordinário.
 
-- `.` algo; casa um caractere, qualquer que seja 
-- `?` opcional; casa um ou nenhum caractere, qualquer que seja
-- `+` mandatório; casa com um ou mais caracteres, qualquer que seja
-- `*` qualquer; casa nenhum ou um ou mais caracteres, qualquer que seja
-- `{N}` casa o item que precede exatamente `N` vezes, qualquer que seja
-- `{N,}` casa o item que precede ao menos `N` vezes, qualquer que seja
-- `{,M}` casa o item que precede no máximo `M` vezes, qualquer que seja
-- `{N,M}` casa o item que precede ao menos `N` vezes e no máximo `M` vezes, qualquer que seja
-- `|` alternativa; casa o item que precede ou o item que sucede, qualquer que seja
-- `[lst]` lista; casa com um caractere da lista, qualquer que seja; a lista pode estar no formato de intervalo `[A-Z]`, `[a-z0-9]`
-- `[^lst]` lista negada; casa com qualquer caractere que não esteja na lista, qualquer que seja
-- `[:alnum:]` classe alfanumérica; caracteres alfabéticos ou numéricos
-- `[:alpha:]` classe alfabética; caracteres alfabéticos, qualquer que seja
-- `[:blank:]` classe brancos; caracteres de espaço ou tabulação
-- `[:cntrl:]` classe controles; caracteres de controle, ex.: `<BS>`, `<RET>`
-- `[:digit:]` classe dígitos; caracteres digito decimais: `0` a `9`
-- `[:graph:]` classe gráfica; caracteres gráficos exceto espaço
-- `[:lower:]` classe minúscula; caracteres de letra minúscula
-- `[:upper:]` classe maiúscula; caracteres de letra maiúscula
-- `[:print:]` classe imprimíveis; a mesma de `[:graph:]` porém incluindo espaço
-- `[:punct:]` classe pontuação; caracteres de pontuação
-- `[:space:]` clase espaço; caracteres de espaço: `\f`, `\n`, `\r`, `\t` e `\v`
-- `[:xdigit:]` classe hexadecimal; caracteres de dígitos hexadecimais; `0` a `F`
-- `^` casa com o início da linha
-- `$` casa com o fim da linha
-- `\b` casa com o início de uma palavra se colocada no início e casa com o fim se colocada no fim
-- `\B` casa com o início de uma sequência de brancos (negação da palavra) se colocada no início e casa com o fim se colocada no fim
-- `\<` casa com o início de uma palavra
-- `\>` casa com o fim de uma palavra
+- `.` um caractere **qualquer**; casa qualquer caractere incluindo um branco!
+- `?` padrão anterior é **opcional**; zero ou uma ocorrências
+- `+` padrão anterior é **mandatório**; uma ou mais ocorrências
+- `*` padrão anterior pode ter **qualquer número de ocorrências**, incluindo nenhuma; zero ou mais ocorrências
+- `{N}` padrão anterior **deve ter exatamente N ocorrências**;
+- `{N,}` padrão anterior **deve ter ao menos N ocorrências**; `N` ou mais ocorrências
+- `{,M}` padrão anterior **deve ter no máximo M ocorrências**; zero ou até `M` ocorrências
+- `{N,M}` padrão anterior **deve ter ao menos N e até M ocorrências**; de `N` até `M` ocorrências
+- `|` **alternativa**; dois ou mais padrões separados
+- `[lst]` **lista**; qualquer caractere informado na lista; pode estar como intervalo `[A-Z]`, `[a-z0-9]` ou diretamente `[aeiou]`
+- `[^lst]` **lista negada**; qualquer caractere que não foi informado na lista;
+
+A seguir temos as listas padronizadas (POSIX):
+
+- `[:alnum:]` **classe alfanumérica**; caracteres alfabéticos ou numéricos
+- `[:alpha:]` **classe alfabética**; caracteres alfabéticos
+- `[:blank:]` **classe brancos**; espaço ou tabulação
+- `[:cntrl:]` **classe controles**; caracteres de controle, ex.: `<BS>`, `<RET>`
+- `[:digit:]` **classe dígitos**; digitos decimais: `0` a `9`
+- `[:graph:]` **classe gráfica**; caracteres gráficos exceto espaço
+- `[:lower:]` **classe minúscula**; letras minúsculas
+- `[:upper:]` **classe maiúscula**; letras maiúsculas
+- `[:print:]` **classe imprimíveis**; a mesma de `[:graph:]` porém incluindo espaço
+- `[:punct:]` **classe pontuação**; pontuações
+- `[:space:]` **clase espaço**; brancos ou espaços: `\f`, `\n`, `\r`, `\t` e `\v`
+- `[:xdigit:]` **classe hexadecimal**; dígitos hexadecimais; `0` a `F`
+
+Abaixo não são POSIX mas também definem classes:
 - `\w` sinônimo de `[_[:alnum:]]`
 - `\W` sinônimo de `[^_[:alnum:]]`
-- `\1` a `\9` retroreferências (ou retrovisor), casa com o n-ésimo grupo casado da expressão
 
-**Dica rápida:** A diferença entre **BRE** e **ERE** é que alguns metacaracteres (especificamente `?+{|()`) perdem seu significado especial na **BRE**, e devem ser usados de forma escapada como `\{2,}`, `[a-z]\+` ou `\(a\{3,5}\)`. Note que o `}` não perde seu significado especial e pode ser ser usado como é, ex.: `\{2,3}`. Na **ERE** não há necessidade de escapar nenhum desses metacarecteres e são escritos como são.
+A seguir as bordas (ou âncoras) que definem partes mas sem consumir a entrada:
 
-**Dica rápida:** Uma classe é sempre escrita em uma lista, pois internamente ela se transforma em um intervalo `first-last`
+- `^` **borda de início**; virtualmente o início da linha
+- `$` **borda de fim**; virtualmente o final da linha
+- `\b` **borda de palavra**; virtualmente o início ou fim de uma palavra (definido por `\w`)
+- `\B` **borda negada de palavra**; negação do acima
+- `\<` sinônimo para `\b` no ínicio de uma palavra
+- `\>` sinônimo para `\b` no final de uma palavra
 
-**Dica rápida:** O comportamento normal do `grep` é encontrar sempre a maior cadeia que casa com a expressão regular
+Referências para trás (retroreferências ou retrovisores):
+
+- `\1` a `\9` referencia o n-ézimo padrão de grupo definido anteriormente na expressão
+
+**Dicas rápidas:**
+  - A diferença entre **BRE** e **ERE** é que **os caracteres `?+{|()` não são especiais no BRE**, devendo ser usados escapados para serem usados como metacaracteres. Ex.: `\{2,}`, `[a-z]\+` ou `\(a\{3,5}\)`. Veja que o `}` não perde seu significado especial e pode ser ser usado como é, ex.: `\{2,3}`.
+  - Toda classe POSIX deve ser escrito dentro de uma lista. Ex.: `[[:alnum:]]`
+  - Não há como no **ERE** ou no **BRE** ter mais que 10 retrovisores!
+  - O **`grep` é guloso** (_greedy_) por padrão no comportamento de seus quantificadores, tentando realizar o casamento na maior entrada possível.
+  - Quando usado a sintaxe do **PCRE** podem ser usados quantificadores preguiçosos (_lazy_)
 
 ### Opções úteis:
 
+- `-G` habilita a sintaxe de **BRE**, que é o padrão
 - `-E` habilita a sintaxe de **ERE**
 - `-P` habilita a sintaxe de **PCRE**
-- `-G` habilita a sintaxe de **BRE**, que é o padrão
 - `-i` não diferencia maiúsculas de minúsculas
 - `-v` inverte o comportamento, mostrando todas as linhas que não há casamento
-- `-w` similar a envolver uma expressão com `\<` e `\>` ou `\b`
-- `-x` similar a envolver a expressão inteira com `^` e `$`
-- `-c` mostra apenas a quantidade de casamentos, e não as expressões casadas
-- `-m {n}` limita até `m` casamentos, após encerra
+- `-w` os padrões são implicitamente envoltos por âncoras `\b`, ou seja, busca casa palavras e não parte delas
+- `-x` os padrões são implicitamente envoltos por âncoras `^` e `$`, assim busca casar a linha exatamente!
+- `-c` mostra apenas a quantidade de matches
+- `-m {n}` limita até `m` matches e depois encerra
 - `-o` mostra exclusivamente as partes da linha casada, e não a linha inteira (que é o padrão)
 - `-n` mostra o número da linha do casamento
 
