@@ -1389,8 +1389,11 @@ Referências para trás (retroreferências ou retrovisores):
 - `-m {n}` limita até `m` matches e depois encerra
 - `-o` mostra exclusivamente as partes da linha casada, e não a linha inteira (que é o padrão)
 - `-n` mostra o número da linha do casamento
+- `-q` modo silencioso; só usado quando quer ver se houve ou não match pelo retorno do comando
 
-### Exemplos:
+### Retorno:
+
+Retorna 0 se houve match e 1 quando não; 2 se houve erro!
 
 ```bash
 ```
