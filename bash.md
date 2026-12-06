@@ -1303,7 +1303,7 @@ find /boot -used +365 2>/dev/null
 
 ## grep
 
-Verifica a entrada em busca de padrões definididos por expressões regulares (ou *regex*)
+Verifica a entrada em busca de ocorrências definidas por expressões regulares (ou *regex*)
 
 São suportados três formatos de expressões regulares:
 
@@ -1311,7 +1311,12 @@ São suportados três formatos de expressões regulares:
 2. Extendida (ou **ERE**)
 3. Compatível com Perl (ou **PCRE**) - não exposto aqui, exceto `\w`
 
-**Dica rápida:** O `grep` foi criado em 1973 por Ken Thompson nos laboratórios da Bell Labs como parte da implementação do Unix original
+**Fatos:**:
+  - O `grep` originalmente tem suas origens por Ken Thompson em 1969, quando implementa o comando `g/re/p` no editor de sua autoria o `ed`.
+  - O comando `g/re/p` fazia exatamente o que o `grep` faz, buscava ocorrências de padrões em um arquivo que estava sendo editado.
+  - Finalmente em 1973, Ken Thompson lança o comando `grep` no shell do _Unix v4_.
+  - O `GNU grep` é a implementação mais utilizada e surge em 1988.
+ 
 
 ### Gramática
 
