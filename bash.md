@@ -1376,6 +1376,7 @@ Referências para trás (retroreferências ou retrovisores):
   - Não há como no **ERE** ou no **BRE** ter mais que 10 retrovisores!
   - O **`grep` é guloso** (_greedy_) por padrão no comportamento de seus quantificadores, tentando realizar o casamento na maior entrada possível.
   - Quando usado a sintaxe do **PCRE** podem ser usados quantificadores preguiçosos (_lazy_)
+  - O `grep` utiliza o locale do sistema, então é possível definir caracteres não ASCII.
 
 ### Opções úteis:
 
