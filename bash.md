@@ -1373,15 +1373,17 @@ Referências para trás (retroreferências ou retrovisores):
 
 **Dicas rápidas:**
   - A diferença entre **BRE** e **ERE** está em como alguns metacaracteres devem ser escritos:
-    |Caractere|BRE|ERE|
-    |-----------------|
-    |`.`|`.`|`.`|
-    |`+`|`\+`|`+`|
-    |`?`|`\?`|`?`|
-    |`{`|`\{`|`{`|
-    |`}`|`\}`|`}`|
-    |`(`|`\(`|`(`|
-    |`)`|`\)`|`)`|
+
+    | Caractere | BRE | ERE |
+    | :---: | :---: | :---: |
+    | `.` | `.` | `.` |
+    | `+` | `\+` | `+` |
+    | `?` | `\?` | `?` |
+    | `{` | `\{` | `{` |
+    | `}` | `\}` | `}` |
+    | `(` | `\(` | `(` |
+    | `)` | `\)` | `)` |
+
   - Toda classe POSIX deve ser escrito dentro de uma lista. Ex.: `[[:alnum:]]`
   - Não há como no **ERE** ou no **BRE** ter mais que 10 retrovisores!
   - O **`grep` é guloso** (_greedy_) por padrão no comportamento de seus quantificadores, tentando realizar o casamento na maior entrada possível.
