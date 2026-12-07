@@ -1628,6 +1628,19 @@ Algumas opções:
 - `-i` define um valor inteiro; toda atribuição a ela será tratada como expressão aritmética
 - `-x` define a variável e em seguida exporta
 
+
+#### Strings
+
+São como quase todas as linguagens de programação. Além das duas formas básicas `""` e `''` que interpola na primeira mas não na segunda,
+há também uma terceira forma: `$''`. Essa forma é conhecida pelo nome em inglês _ANSI-C quoting_. Ela se relaciona com a string de aspas duplas
+da seguinte forma:
+
+- Strings de aspas duplas não interpretam escapas por si só, elas dependem do comando que as usa interpretarem!
+- Strings ANSI-C por outro lado sabem, seguindo o mesmo comportamento de strings no C.
+
+Assim, se o comando que utiliza a string não sabe interpretar caracteres de escape é útil utilizar o formato ANSI, que antes
+de ser utilizado ela já aplica o comportamento do caractere escapado em questão!
+
 #### Arrays
 
 É possível definir tanto arrays indexados como arrays associativos
