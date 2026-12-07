@@ -1631,15 +1631,29 @@ Algumas opções:
 
 #### Strings
 
-São como quase todas as linguagens de programação. Além das duas formas básicas `""` e `''` que interpola na primeira mas não na segunda,
-há também uma terceira forma: `$''`. Essa forma é conhecida pelo nome em inglês _ANSI-C quoting_. Ela se relaciona com a string de aspas duplas
-da seguinte forma:
+São como quase todas as linguagens de programação. Além da forma básica `""` e `''` que interpola variáveis na primeira mas não na segunda,
+há também as formas prefixadas com sinal de dólar: `$''` e `$""`. Essa forma é conhecida pelo nome em inglês _ANSI-C quoting_.
+Ela se relaciona com a forma básica da seguinte forma:
 
-- Strings de aspas duplas não interpretam escapas por si só, elas dependem do comando que as usa interpretarem!
-- Strings ANSI-C por outro lado sabem, seguindo o mesmo comportamento de strings no C.
+- Strings básicas de aspas duplas não interpretam escapes por si só, elas dependem do comando que as usa interpretarem!
+- Strings ANSI-C com aspas simples por outro lado sabem, seguindo o mesmo comportamento de strings no C.
+- Strings ANSI-C com aspas duplas por outro lado, não são para interpretar caracteres de controle mas para serem usadas com a infraestrutura do gettext que é usado para localização (tradução) do programa, permitindo a string ser substituida por traduções provinda de arquivos externos.
 
-Assim, se o comando que utiliza a string não sabe interpretar caracteres de escape é útil utilizar o formato ANSI, que antes
+Assim, se o comando que utiliza a string não sabe interpretar caracteres de escape é útil utilizar o formato ANSI em aspas simples `$''` , que antes
 de ser utilizado ela já aplica o comportamento do caractere escapado em questão!
+
+Alguns escapes úteis:
+
+- `\e` ou `\E` caracteres de controle ANSI, ex.: `"\e[31mTexto em vermelho\e[0m"`
+- `\n` nova linha
+- `\\` a barra
+- `\?` o sinal de interrogação; no shell é especial por ser o curinga do glob
+- `\nnn` caractere ASCII de 8-bits em octal
+- `\xnn` caractere ASCII de 8-bits em hexadecimal
+- `\cn`  caractere de controle do teclado, ex.: `\cx` para `Ctrl+x`
+- `\uHHHH` caractere Unicode ISO/IEC 10646 de até quatro dígitos hexadecimais
+- `\uHHHHHHHH` caractere Unicode ISO/IEC 10646 de até oito dígitos hexadecimais
+
 
 #### Arrays
 
