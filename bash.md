@@ -1377,12 +1377,16 @@ Referências para trás (retroreferências ou retrovisores):
     | Caractere | BRE | ERE |
     | :---: | :---: | :---: |
     | `.` | `.` | `.` |
+    | `*` | `*` | `*` |
     | `+` | `\+` | `+` |
     | `?` | `\?` | `?` |
     | `{` | `\{` | `{` |
     | `}` | `\}` | `}` |
     | `(` | `\(` | `(` |
     | `)` | `\)` | `)` |
+    | `|` | `\|` | `|` |
+    | `[` | `[` | `[` |
+    | `]` | `]` | `]` |
 
   - Toda classe POSIX deve ser escrito dentro de uma lista. Ex.: `[[:alnum:]]`
   - Não há como no **ERE** ou no **BRE** ter mais que 10 retrovisores!
