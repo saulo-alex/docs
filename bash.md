@@ -1292,8 +1292,8 @@ A busca casará a partir do ponto de partida informado no início do `find`.
 ##### Ações
 
 - `-delete` deleta arquivos e retorna `0` no sucesso
-- `-exec {cmd} \;` executa comando e retorna `0` no sucesso; tudo é parte do comando até o primeiro `;`; a string `{}` dentro de `cmd` é interpolada com o nome do arquivo
-- `-exec {cmd} {} +` similar ao acima, porém para cada arquivo, anexa o `{}` corrente e executa após passar por todos os arquivos
+- `-exec <cmd {}> \;` executa comando e retorna `0` no sucesso; tudo é parte do comando até o primeiro `;`; a string `{}` dentro de `cmd` é interpolada com o nome do arquivo; executa uma vez para cada ocorrência
+- `-exec <cmd> {} +` similar ao acima, porém para cada arquivo, anexa o `{}` corrente e executa uma vez com todas as ocorrências concatenadas
 - `-ok {cmd} \;` como `-exec` porém só executa o comando se o usuário concordar, para cada arquivo
 - `-ls` lista no formato `ls -dils`
 - `-fls {arq}` lista no formato `ls -dils` porém redirecionado para `arq`
