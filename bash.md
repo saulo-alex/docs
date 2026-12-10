@@ -1220,37 +1220,80 @@ Há cinco tipos de expressões: a) testes; b) ações; c) opções globais; d) o
 
 **Dica rápida:** Todos os números `n` podem ter o formato `+n` significando maiores que `n`, `-n` para menores que `n` e `n` para exatamente `n`.
 
-- `-amin {n}` tempo em minutos desde o último acesso; o sufixo *min* não é de *mínimo*!
-- `-anewer {file}` tempo desde o último acesso deve ser mais recente que de `file`
-- `-atime {n}` tempo em horas desde o último acesso
-- `-cmin {n}` tempo em minutos desde a última alteração de metadados
-- `-cnewer {n}` tempo desde a última alteração de metadados deve ser mais recente que de `file`
-- `-ctime {n}` tempo em horas desde a última alteração de metadados
+###### pelo nome (o basename)
+
+- `-name {pattern}` basename igual a `pattern` com diferenciação de caixa
+- `-iname {pattern}` basename igual a `pattern` sem diferenciação de caixa
+
+**pattern** é um padrão aceito pelo shell então pode conter curingas do glob.
+
+###### pelo caminho (o caminho compmleto)
+
+- `-path {pattern}` o path deve ser descrito pelo `pattern` e deve coincidir com o caminho completo com diferenciação de caixa
+- `-ipath {pattern}` o path deve ser descrito pelo `pattern` e deve coincidir com o caminho completo sem diferenciação de caixa
+- `-regex {regex}` o path deve ser descrito pelo regex dada em `pattern` e deve coincidir com o caminho completo com diferenciação de caixa
+- `-iregex {regex}` o path deve ser descrito pelo regex dada em `pattern` e deve coincidir com o caminho completo sem diferenciação de caixa
+
+**pattern** é um padrão aceito pelo shell então pode conter curingas do glob.
+
+Quase sempre `pattern` em `-path` ou `-ipath` irão usar algum glob por você não saber o caminho exato do arquivo!
+
+A busca casará a partir do ponto de partida informado no início do `find`.
+
+###### pelo tempo
+
+- houve mudança nos **últimos dias** - `n x 24h`:
+  - `-atime {n}` tempo em horas desde o último acesso
+  - `-ctime {n}` tempo em horas desde a última alteração de metadados
+  - `-mtime {n}` tempo em horas desde a última alteração de conteúdo
+  - `-used {n}` tempo em dias desde o último acesso
+
+  Um `n` igual a zero significa aqui menos de 24 horas e um significa entre 24h e 48 e assim sucessivamente!
+
+- houve mudança nos **últimos minutos** - `n min`
+  - `-amin {n}` tempo em minutos desde o último acesso
+  - `-cmin {n}` tempo em minutos desde a última alteração de metadados
+  - `-mmin {n}` tempo em minutos desde a última alteração de conteúdo
+- **comparando timestamps** dos arquivos:
+  - `-anewer {file}` tempo desde o último acesso deve ser mais recente que de `file`
+  - `-cnewer {n}` tempo desde a última alteração de metadados deve ser mais recente que de `file`
+  - `-newer {file}` tempo desde a última alteração no conteúdo do arquivo deve ser mais recente que de `file`
+  - `-newerXY {file}` sendo `X` e `Y` alguma letra de teste: {a = atime, b = btime, c = ctime, m = mtime} do arquivo comparado com `file`
+
+###### pelo tamanho
+
+- `-size {n}` pode conter sufixos `b` (padrão, bloco de 512 bytes), `c` (bytes), `w` (words), `k`, `M`, `G`
 - `-empty` arquivo de tamanho zero
+
+###### pelo tipo
+
+- `-type {type}` `b` arquivo de bloco, `c` arquivo de caractere, `d` diretórios, `p`, `f` arquivo comum, `l` link simbólico, `s` socket; múltiplos são separados por vírgulas
+- `-xtype {type}` o mesmo que o acima porém permite validar mesmo em links
+
+###### pelo dono
+
+- `-user {name}` tem o dono informado
+- `-group {name}` tem o grupo informado
+- `-uid {n}` tem o UID informado
+- `-gid {n}` tem o GID informado
+
+###### pelo modo
+
 - `-executable` permissão de execução
-- `-name {glob}` busca sensível ao caso no *basename* (`c` de `./a/b/c`) do caminho apenas (o arquivo retirado a parte das pastas)
-- `-iname {glob}` mesma busca acima porém insensível ao caso
-- `-regex {regex}` busca sensível ao caso no caminho relativo do arquivo (`./a/b/c`) a partir do diretório informado
-- `-iregex {regex}` mesma busca acima porém insensível ao caso
-- `-mmin {n}` tempo em minutos desde a última alteração no conteúdo do arquivo
-- `-mtime {n}` tempo em horas desde a última alteração no conteúdo do arquivo
-- `-newer {file}` tempo desde a última alteração no conteúdo do arquivo deve ser mais recente que de `file`
+- `-readable` permissão de leitura
+- `-writable` permissão de escrita
 - `-perm {mode}` o modo deve ser exatamente o das permissões do arquivo
 - `-perm -{mode}` o modo deve conter nas permissões do arquivo
 - `-perm /{mode}` ao menos uma das permissões deve conter nas permissões do arquivo
-- `-readable` permissão de leitura
+
+###### outros
 - `-samefile {file}` é o mesmo arquivo que `file`
-- `-size {n}` pode conter sufixos `b` (padrão, bloco de 512 bytes), `c` (bytes), `w` (words), `k`, `M`, `G`
-- `-type {type}` `b` arquivo de bloco, `c` arquivo de caractere, `d` diretórios, `p`, `f` arquivo comum, `l` link simbólico, `s` socket; múltiplos são separados por vírgulas
-- `-used {n}` tempo em dias desde o último acesso
-- `-user {name}` dono
-- `-writable` permissão de escrita
 
 ##### Ações
 
 - `-delete` deleta arquivos e retorna `0` no sucesso
-- `-exec {cmd} \;` executa comando e retorna `0` no sucesso; tudo é parte do comando até o primeiro `;`; a string `{}` dentro de `cmd` é interpolada com o nome do arquivo
-- `-exec {cmd} {} +` similar ao acima, porém para cada arquivo, anexa o `{}` corrente e executa após passar por todos os arquivos
+- `-exec <cmd {}> \;` executa comando e retorna `0` no sucesso; tudo é parte do comando até o primeiro `;`; a string `{}` dentro de `cmd` é interpolada com o nome do arquivo; executa uma vez para cada ocorrência
+- `-exec <cmd> {} +` similar ao acima, porém para cada arquivo, anexa o `{}` corrente e executa uma vez com todas as ocorrências concatenadas
 - `-ok {cmd} \;` como `-exec` porém só executa o comando se o usuário concordar, para cada arquivo
 - `-ls` lista no formato `ls -dils`
 - `-fls {arq}` lista no formato `ls -dils` porém redirecionado para `arq`
@@ -1377,12 +1420,16 @@ Referências para trás (retroreferências ou retrovisores):
     | Caractere | BRE | ERE |
     | :---: | :---: | :---: |
     | `.` | `.` | `.` |
+    | `*` | `*` | `*` |
     | `+` | `\+` | `+` |
     | `?` | `\?` | `?` |
     | `{` | `\{` | `{` |
     | `}` | `\}` | `}` |
     | `(` | `\(` | `(` |
     | `)` | `\)` | `)` |
+    | `\|` | `\\|` | `\|` |
+    | `[` | `[` | `[` |
+    | `]` | `]` | `]` |
 
   - Toda classe POSIX deve ser escrito dentro de uma lista. Ex.: `[[:alnum:]]`
   - Não há como no **ERE** ou no **BRE** ter mais que 10 retrovisores!
