@@ -1431,7 +1431,26 @@ Há apenas uma passagem pelo *stream*, ao menos de forma padrão
 
 Todo comando `sed` segue o formato `{addr}{operation}{opts}`.
 
-O endereço pode ser no formato `2,5` que é uma faixa entre as linhas `2` e `5` ou mesmo `!2,5` indicando qualquer linha que não entre `2` e `5`, ou pode ser uma expressão regular como `/^echo/` indicando que quando haver um `echo` no início da linha será este o endereço escolhido
+Um endereço `{addr}` define onde o sed atuará (ou seja, executará os comandos) no arquivo. Se não é informado ele assume o arquivo inteiro. Ele segue dois formatos distintos:
+
+- `addr1[ , addr2]`
+  - Aqui podemos definir intervalos inclusivos por duas condições
+  - Se houver somente `addr1` então o sed atuará nas linhas que for satisfeito `addr1`
+  - Se houver `addr1` e `addr2` teremos um intervalo fazendo com que o sed atue primeiro na linha que satisfaz `addr1` até a linha que satisfaz `addr2`
+- `addr1 ~ step`
+  - Aqui podemos definir intervalos entre `addr1` e o resto do arquivo incrementando a cada `step` linhas.
+
+Os termos `addr1` e `addr2` pode ter qualquer um dos formatos abaixo:
+
+- `<linenr>` um número de linha a partir do 1, ex.: `10`
+- `/regexp/` uma expressão regular que é subconjunto da BRE do grep (pode ser ERE com -E) e do próprio `s///`. O caractere `/` pode ser substituido por outro desde que casem!
+- `$` o token representando a última linha
+
+Outros formatos de endereços são extensões do GNU:
+
+- `0,addr2` extensão GNU;  similar a `1, addr2` porém aqui se `addr2` já satisfizer na primeira linha encerra; no padrão ele imprimiria a primeira linha!
+- `addr1,+N` extensão GNU; para qualquer linha que satisfaz `addr1` mostre também as `N` linhas subsequentes
+- `addr1,~N` extensão GNU; para qualquer linha que satisfaz `addr1` mostre também as linhas subsequentes até ela ser múltiplo de `N`; se `addr1` satisfizer já no múltiplo encerra!
 
 As opções são aplicadas e específicas de cada comando
 
