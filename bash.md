@@ -1458,15 +1458,15 @@ Retorna 0 se houve match e 1 quando não; 2 se houve erro!
 
 ## sed
 
-Editor de *stream* para transformação e filtragem
+Editor de fluxos ou streams de caracteres para transformação e filtragem
 
-Vem de *stream editor*
+Vem do inglês **S**tream **ED**itor
 
-Há apenas uma passagem pelo *stream*, ao menos de forma padrão
+Por padrão só é realizada **uma passada**
 
 ### Opções úteis:
 
-- `-n` modo silencioso
+- `-n` modo silencioso; só mostra as modificações
 - `-e` comandos que serão executados
 - `-f` comandos que serão executados através de um arquivo
 - `-i {sufixe}` edita o original e não envia para `stdout`, caso seja fornecido um sufixo gera uma backup com esse sufixo
@@ -1478,20 +1478,15 @@ Há apenas uma passagem pelo *stream*, ao menos de forma padrão
 
 Todo comando `sed` segue o formato `{addr}{operation}{opts}`.
 
-Um endereço `{addr}` define onde o sed atuará (ou seja, executará os comandos) no arquivo. Se não é informado ele assume o arquivo inteiro. Ele segue dois formatos distintos:
+**O `{addr}` é opcional** e **define um espaço de linhas** que o sed irá aplicar seus comandos.
+Pode ser: um linha específica `n`; uma linha que case com a expressão regular `/regex/`; ou, um intervalo de linhas, que pode ser contínuo `addr1, addr2` ou espaçado `addr1 ~ step` (extensão GNU). Um intervalo contínuo é simplemente algo como "de `addr1` até `addr2` (inclusivo)" e um espaçado é "a partir de `addr1` e a cada `step` linhas subsequentes".
 
-- `addr1[ , addr2]`
-  - Aqui podemos definir intervalos inclusivos por duas condições
-  - Se houver somente `addr1` então o sed atuará nas linhas que for satisfeito `addr1`
-  - Se houver `addr1` e `addr2` teremos um intervalo fazendo com que o sed atue primeiro na linha que satisfaz `addr1` até a linha que satisfaz `addr2`
-- `addr1 ~ step`
-  - Aqui podemos definir intervalos entre `addr1` e o resto do arquivo incrementando a cada `step` linhas.
+A primeira linha começa em 1. O símbolo `$` pode ser usado para representar a última linha.
 
-Os termos `addr1` e `addr2` pode ter qualquer um dos formatos abaixo:
+A expressão regular aceita os modificadores `i` e `m` para desconsiderar a caixa e casamento multi-linha.
 
-- `<linenr>` um número de linha a partir do 1, ex.: `10`
-- `/regexp/` uma expressão regular que é subconjunto da BRE do grep (pode ser ERE com -E) e do próprio `s///`. O caractere `/` pode ser substituido por outro desde que casem!
-- `$` o token representando a última linha
+Se houver um intervalo e `addr2` for uma expressão regular então pelo menos terá um espaço de duas linhas: a imediatamente após `addr1` e a imediatamente antes de `addr2`
+a menos que o arquivo acabe antes!
 
 Outros formatos de endereços são extensões do GNU:
 
@@ -1499,28 +1494,35 @@ Outros formatos de endereços são extensões do GNU:
 - `addr1,+N` extensão GNU; para qualquer linha que satisfaz `addr1` mostre também as `N` linhas subsequentes
 - `addr1,~N` extensão GNU; para qualquer linha que satisfaz `addr1` mostre também as linhas subsequentes até ela ser múltiplo de `N`; se `addr1` satisfizer já no múltiplo encerra!
 
-As opções são aplicadas e específicas de cada comando
+Os principais comandos são:
 
-- `#` comentário
-- `=` mostra o número da linha
-- `a\{TEXT}` anexa `TEXT` ao fim
-- `a {TEXT}` idem
-- `c\{TEXT}` substitue a linha por `TEXT`
-- `c {TEXT}` idem
-- `d` deleta
-- `e` executa um comando de shell dado na linha e substitue-a pelo resultado
-- `i\{TEXT}` insere `TEXT` antes da linha
-- `i {TEXT}` idem
-- `p` mostra a linha (mais útil que o acima)
+- `#` pode vir depois de um comando qualquer
+- `=` imprime o número da linha
+- `i\TEXT` insere `TEXT` antes da linha
+- `iTEXT` idem (forma alternativa)
+- `a\TEXT` insere `TEXT` depois da linha
+- `aTEXT` idem (forma alternativa)
+- `c\TEXT` substitue o espaço de linhas por `TEXT`; não é para cada e uma única vez por tudo
+- `cTEXT` idem (forma alternativa)
+- `d` deleta o espaço de linhas
+- `e` executa um comando de shell e substitue a linha pelo resultado; não tem como interpolar o padrão ou coisa assim!
+- `p` imprime a linha (ou seja, duplica a menos que use `-n`)
+- `r FILE` substitue a linha pelo conteúdo de `FILE`
+- `R FILE` substitue a linha por uma linha de `FILE`
+- `w FILE` imprime em `FILE`
+- `qSTATUS` encerra e retorna `STATUS`
 - `s/{regex}/{replacement}/[{flags}]` substituição de uma expressão regular por uma cadeia, ao estilo do vim, ou ao contrário?
 - `y/{src}/{dst}/` transliteração dos caracteres, na ordem, dados de `src` em caracteres respectivos, na ordem, dados por `dst`; não suporta faixas `a-z`, tem que escrever todos os caracteres explicitamente!
-- `{ CMD ; CMD ... }` agrupamento de comandos
+- `CMD ; CMD` agrupamento de comandos (pode ter mais de dois!)
+- `CMD <NL> CMD` idem porém usa \n para separar; útil quando usado com `$''` no formato `$'cmd1 \n cmd2'`
+
+Observação: os comandos `a`, `c`, `e`, `i`, `r` e `w` não podem ser seguidos por `;`, deve ser usado `<NL>`.
 
 #### O comando `s`
 
 O termo vêm de *substitute*
 
-A gramática das expressões regulares é basicamente a da **BRE**
+A gramática das expressões regulares por padrão é um subconjunto da **BRE**
 
 Formato básico é `s/{regex}/{replacement}/{opts}`
 
