@@ -4,10 +4,10 @@
 
 3. arrow functions não possuem `this` dinâmico (que vincula com seu objeto); é constante e igual a `window`; `Function.prototype.call()` não funciona nesse caso.
 
-4. destruturação de objetos ou arrays não funcionam sem um declarador mesmo que seja `var`!
+4. destruturação de objetos não funcionam se não usar em conjunto com algum declarador mesmo que seja `var`!
    - os nomes "arrancados" devem bater senão falha
    - quando usado spread `...` o nome pode ser diferente e fica com o resto
-   - nome (objeto) é equivalente a índice (array)
+   - chave precisa bater com o nome da variável sendo atribuída 
  
 5. as funções-chave de `Function.prototype`:
    - `apply(this, argsArr)` para passar múltiplos argumentos via array `argsArr`
