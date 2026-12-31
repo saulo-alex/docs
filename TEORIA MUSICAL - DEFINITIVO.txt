@@ -1,0 +1,199 @@
+As notas
+========
+1) Fundamentais: surge da acústica natural (de cordas) e de sua subdivisões
+  Dó(C), Ré(D), Mi(E), Fá(F), Sol(G), Lá(A), Si(B)
+  
+2) Acidententais: sustenidos (#) e bemóis (b):
+  C# (Db), D# (Eb), F# (Gb), G# (Ab), A# (Bb)
+
+A história diz que Pitágoras (séc. VI a.C) estica uma corda numa caixa, escuta o som e realiza experimentos com ela.
+Prendendo essa corda em certos pontos de sua extensão se ouve:
+ a) em 1/2 do comprimento, essa semicorda tem um som de oitava justa
+ b) em 2/3 do comprimento, essa semicorda tem um som de quinta justa
+ c) em 3/4 do comprimento, essa semicorda tem um som de quarta justa
+
+A partir disso ele sistematiza um conjunto de notas construidas a partir de sucessivas quintas, formando a escala diatônica. Á época os gregos já tinha a lira de 7 cordas então as notas ficaram formalizadas nelas.
+
+Ex.: para obter as sete notas sem acidentes, costuma-se utilizar a nota fá como ponto de partida.
+     Considere que:
+      a oitava acima de F é 2F então a oitava abaixo de 2F é F, ou seja divide por 2.
+      a frequência é o inverso do comprimento, logo dado um ponto de referência (sendo fá aqui) vamos derivar as frequências superiores, logo devemos multiplicar por 1/[2/3] = 3/2. 
+     - fá: F
+     - dó: F * 3/2 = 3F/2 = 1,5F (dentro da oitava)
+     - sol: 3F/2 * 3/2 = 9F/4 (fora da oitava) = 9F/4 / 2 = 9F/8 = 1,125F (dentro da oitava)
+     - ré: 9F/8 * 3/2 = 27F/16 = 1,6875F (dentro da oitava)
+     - lá: 27F/16 * 3/2 = 81F/32 (fora da oitava) = 81F/32 / 2 = 81F/64 = 1,265625 (dentro da oitava)
+     - mi: 81F/64 * 3/2 = 243F/128 = 1,8984375F (dentro da oitava)
+     - si: 243F/128 * 3/2 = 729F/256 (fora da oitava) = 729F/256 / 2 = 729F/512 = 1,423828125 (dentro da oitava)
+
+Observação: o grego antigo não conhecia a fórmula f=1/L, e nem usava cordas de diferentes tamanhos nas liras, mas conseguia o mesmo efeito por tensão (mais tensa mais aguda) e espessura das cordas (mais fina mais aguda).
+
+Cuidado: o "tom" surge da diferença entre as relações de proporções entre as duas justas da oitava: a quarta e a quinta.
+Assim, se a quarta é 4/3 da frequência de referência e a quinta, 3/2 da frequência da referência, então:
+     Quarta * Tom = Quinta .:. Tom = Quinta / Quarta = 3/2 / 4/3 = 9/8
+
+A escala
+========
+É o conjunto de notas regidas por uma fórmula dentro da oitava justa.
+
+Na música ocidental surge a primeira pelos gregos: a escala diatônica (maior), que vem da palavra "diatonikós" (διατονικός), ou seja, formada por meio de tons sucessivos (ou tensão da corda), que dá: dó, ré, mi, fá, sol, lá, si, dó.
+ A fórmula é: T + T + S + T + T + T + S
+
+Os gregos também modificavam o ponto de partida da escala e assim formavam os chamados modos gregos:
+
+Considerando a escala diatônica de dó:
+1º) modo Jônio: C-D-E-F-G-A-B-C (alegre) -> T+T+S+T+T+T+S (a diatônica maior ou maior natural)
+2º) modo Dórico: D-E-F-G-A-B-C-D (sofisticado,jazz,blues) -> T+S+T+T+T+S+T
+3º) modo Frígio: E-F-G-A-B-C-D-E (exótico,flamenco) -> S+T+T+T+S+T+T
+4º) modo Lídio: F-G-A-B-C-D-E-F (sonhador,brilhante,espacial) -> T+T+T+S+T+T+S
+5º) modo Mixolídio: G-A-B-C-D-E-F-G (alegre, malicioso, baião, rock clássico, blues) -> T+T+S+T+T+S+T 
+6º) modo Eólio: A-B-C-D-E-F-G-A (triste, sério, épico) -> T+S+T+T+S+T+T (a diatônica menor ou menor natural)
+7º) modo Lócrio: B-C-D-E-F-G-A-B (assustador, instável, dissonante) -> S+T+T+S+T+T+T
+
+Note então acima, que a escala diatônica menor é derivada da maior porém usando o sexto modo grego (eólio).
+
+Uma escala é definida por:
+1) sua fórmula
+2) seu ponto de repouso (que é de onde começa e onde termina)
+   na prática pode ser usado o termo "tônica" ou "fundamental" aqui!
+3) sua função melódica (que é como cada nota se comporta em relação ao ponto de repouso: tenso ou resoluto)
+
+Escalas posteriores (tudo deriva do diatônico e seus modos):
+
+1) derivadas do modo eólico:
+   1.a) Escala Menor Harmônica: usa a 7ª maior.
+   1.b) Escala Menor Melódica: usa a 6ª e 7ª maiores.
+2) improvisadas:
+   2.a) Escala Pentatônica: 5 notas apenas, eliminando qualquer semitom e trítono (três tons).
+        Maior: 1ª, 2ª, 3ª, 5ª e 6ª da escala diatônica.
+        Menor: 1ª, 3ªb, 4ª, 5ª, 7ªb da escala diatônica.
+   2.b) Escala Blues: 6 notas; é a escala pentônica menor com adição 4ª aumentada (ou 5ª diminuta) que é conhecida como blue note (é uma nota cromática)!
+3) simétricas:
+   3.a) Escala Cromática: usa todas as 12 notas (naturais e acidendentais) da oitava.
+   3.b) Escala Hexafônica: usa 6 notas; formada por tons fechados apenas (1 em 1).
+   3.c) Escala Diminuta ou Octatônica: usa 8 notas; alternância constante entre tom e semitom.
+
+======
+Tríade: é o acorde básico, formado por 3 notas empilhadas em terças sobrepostas:
+  fundamental + terça + quinta
+Deriva-se então:
+ a) tríade maior: se a 3ª for maior
+    - se a 5ª for aumentada: tríade aumentada
+      (que é sempre maior)
+ b) tríade menor: se a 3ª for menor
+    - se a 5ª for diminuta: tríade diminuta
+      (que é sempre menor)
+
+Exemplos:
+D:  D + F# + A  (tríade maior)
+Dm: D + F  + A  (tríade menor)
+D+: D + F# + A# (tríade aumentada)
+D°: D + F  + Ab (tríade diminuta)
+
+Variações comuns de tríades:
+
+1) Suspensão: A 3ª é omitida e substituida por 2ª ou 4ª:
+   - Suspensão com 2ª: sus2
+   - Suspensão com 4ª: sus4
+  Note que a 3ª dá a qualidade de maior ou menor, então todo acorde suspenso é completamente agnóstico ao tipo base dele, nem é maior e nem menor é suspenso. Logo:
+ 
+ Csus4 é um C (T) + F(4J) + G (5J)
+ Dsus2 é um D (T) + E(2M) + A (5J)
+ e assim vai!
+ 
+2) Inversa: o baixo em uma tríade normal é sempre a tônica (1ª) porém em tríades invertidas pode ser tanto a 3ª como a 5ª.
+  C/E: uma tríade maior de dó com baixo no E (3ª)
+  Dm/A: uma tríade menor de ré com baixo no A (5ª)
+  
+ há um tipo específico de inversão que é chamado slash que permite que a tônica seja qualquer nota incluindo fora da tríade original:
+  C/F: o baixo é F que não é parte da tríade de dó maior
+
+3) Aberta: se a tríade expande a oitava ela é conhecida como aberta, seja duplicando nota ou atrasando alguma. Quando a tríade não é aberta é comum ou seja, fechada (dentro da 8ª).
+
+C (8ª): C + E + G + C (8J) - por duplicação da tônica!
+C aberto por atraso: C + G + E (10M) - o mi foi saltado na tríade e jogado no final! 
+
+Não há notação formal para isso em cifras!
+
+4) Power: muito usado em instrumentos de corda, se faz retirando a 3ª como a suspensa porém não substitui por mais nada ficando somente T + 5ª!
+
+======
+Tétrades: é o acorde de 4 notas, empilhadas de terças sobrepostas, que é o mesmo que uma tríade adicionada de 7ª, assim:
+     fundamental + terça + quinta + sétima
+ Se a sétima é maior: a tétrade é maior
+ Se a sétima é menor: a tétrade é menor
+ 
+ Quanto a notação:
+  maj7 - sétima é maior
+  7    - sétima é menor
+  
+ Essa mesma notação se aplica a outros graus:
+  maj13 - 13ª é maior
+  13    - 13ª é menor 
+ 
+ Ex.: Dó maior com 7ª maior -> Cmaj7
+      Dó maior com 7ª menor -> C7
+      Dó menor com 7ª maior -> CmMaj7
+      Dó menor com 7ª menor -> Cm7
+  
+ Quando a 7ª é menor diz-se que é uma tétrade dominante.
+ 
+ Dica: i) só se usa "maj" para indicar tétrades!
+       ii) as vezes em tétrades menores usa-se parênteses: Cm(Maj7)
+ 
+=======
+Extensões: quando o intervalo passa da 8ª o acorde vira uma extensão: 9ª, 11ª e 13ª. Porém essencialmente é a mesma lógica de terças porém que passam da 8J.
+
+ Assim:
+  Se é 9ª equivale a 2ª + 8J
+  Se é 11ª equivale a 4ª + 8J
+  Se é 13ª equivale a 6ª + 8J
+
+ Considere que por ter a mesma regra de construção de tríades e tétrades então o acorde precisa ter (em teoria) as terças sobrepostas até o final! Assim:
+ 
+ Cmaj11 é o mesmo que C(T) + E(3ª) + G(5ª) + B(7ª) + D(9ª) + F(11ª)
+ 
+ Porém na prática se omite notas, por conta:
+  a) quase sempre há notas com intervalos de 2m (avoid note!)
+  b) não há dedos!
+  
+ Assim na prática para extensões com 9ª usa o acorde completo:
+    T + 3ª + 5ª + 7ª + 9ª (pêntade)
+ Por outro lado, em 11ª e 13ª é omitido algumas de múltiplas formas:
+    11ª: omite a 5ª mantendo o resto: T + 3ª + 7ª + 9ª + 11ª
+    13ª: omite a 5ª e a 7ª mantendo o resto: T + 3ª + 9ª + 11ª + 13ª
+    
+ Se o instrumento está só, então a tônica precisa estar lá, porém se for uma banda, há instrumentos de baixo, logo pode-se omitir aqui a tônica e a 5ª, mas o resto da extensão dá a qualidade diferente dele, não se omite.
+
+Algumas dicas:
+
+Dizemos que uma tríade é relativa de outra quando ambas escalas são iguais, diferenciando apenas os pontos de partida e repouso, por ex.: C e Am, D e Bm, E e C#m
+
+Dizemos que uma tríade é homônima ou paralela a outra quando são fórmulas diferentes mas partem da mesma nota, ex.: C e Cm ou D e Dm.
+
+Quando se leva em consideração a emoção trazida por cada grau do campo harmônico classifica-se em:
+a) Tônica (repouso): I ou seus substitutos (iii ou vi)
+b) Subdominantes (preparação, trazendo movimento): IV ou seu substituto (ii)
+c) Dominantes (climax, conhecido como trítono, sempre pede a tônica!): G ou seus substitutos (viiº)
+
+Os substitutos podem levar um sétima sem prejuízo!
+
+Para decorar: decore somente o campo harmônico maior, que o menor é derivado desse usando a sua relativa!
+Ex.: C e Am
+
+Campo harmônico
+===============
+      1º 2° 3° 4° 5° 6° 7° 8° (graus)
+      --------------------|--
+ C  - C  Dm Em F  G  A  B° C  (tríades)
+      C  D  E  F  G  A  B  C  (escala)
+      
+      1º 2° 3° 4° 5° 6° 7° 8° (graus)
+      --------------------|--
+ Cm - Cm Dº E  Fm Gm A  B  Cm (tríades)
+      C  D  Eb F  G  A  Bb C  (escala)
+      
+      
+      E F#m G#m A B C# Dº E
+      A Bm C#m D E F# Gº A
+      Bb Cm Dm D# F G Aº Bb

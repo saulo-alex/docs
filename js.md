@@ -16,8 +16,8 @@
    
 6. apesar de haver `class` o JS ainda é baseado em prototypes por debaixo dos panos!
 
-7. um Map se parece com um Object {} porém Map permite qualquer tipo ser chave e as chaves são ordenadas; além disso tem tamanho direto `map.size` e funciona transparentemente com `for..of`! é de fato uma estrutura hashmap como as que qualquer outra linguagem tem.
+7. um `Map` é diferente de `Object`, o primeiro é um **OrderedHashMap** (garante ordem das chaves pela inserção e busca em O(1)) enquanto que o Object é só um `struct` C por debaixo dos panos. Um mapa é uma coleção de pares chave -> valor. Depois do `Array` é a primeira estrutura de séria.
 
-8. um Set é também um conjunto sendo assim key->key e não pode ter duplicatas!
+8. um `Set` é a segunda estrutura de dados útil; é uma coleção de pares chave -> chave não ordenada e sem repetição. Usa a mesma estrutura subjacente que o `Map` porém sem o valor.
 
-9. objetos (object, array, function, date, regexp, map, set etc) são passados sempre por referência e primitivos (string, number, bigint, boolean, undefined, null, symbol) por valor1. funções e propriedades no browser pertencem ao objeto `window` ou `globalThis`, para deletar basta fazer `delete window<.prop>` ou quando falha manualmente `window<.prop> = undefined`.
+9. objetos (object, array, function, date, regexp, map, set etc) são passados sempre por referência e primitivos (string, number, bigint, boolean, undefined, null, symbol) por valor1.
