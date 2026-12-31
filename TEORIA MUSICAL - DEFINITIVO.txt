@@ -6,31 +6,26 @@ As notas
 2) Acidententais: sustenidos (#) e bemóis (b):
   C# (Db), D# (Eb), F# (Gb), G# (Ab), A# (Bb)
 
-A história diz que Pitágoras (séc. VI a.C) estica uma corda numa caixa, escuta o som e realiza experimentos com ela.
-Prendendo essa corda em certos pontos de sua extensão se ouve:
- a) em 1/2 do comprimento, essa semicorda tem um som de oitava justa
- b) em 2/3 do comprimento, essa semicorda tem um som de quinta justa
- c) em 3/4 do comprimento, essa semicorda tem um som de quarta justa
+Grécia Antiga e os pitagóricos
+------------------------------
+A história conta que o filosofo Pitágoras (séc. VI a.C) ao esticar uma corda sobre uma caixa milimetrada, observou que os sons produzidos por esta e suas subdivisões tinha características próprias:
 
-A partir disso ele sistematiza um conjunto de notas construidas a partir de sucessivas quintas, formando a escala diatônica. Á época os gregos já tinha a lira de 7 cordas então as notas ficaram formalizadas nelas.
+ a) a 1/2 do comprimento, a subdivisão tinha um som de oitava justa acima (mais aguda)
+ b) a 2/3 do comprimento, a subdivisão tinha um som de quinta justa acima
+ c) a 3/4 do comprimento, a subdivisão tinha um som de quarta justa acima
 
-Ex.: para obter as sete notas sem acidentes, costuma-se utilizar a nota fá como ponto de partida.
-     Considere que:
-      a oitava acima de F é 2F então a oitava abaixo de 2F é F, ou seja divide por 2.
-      a frequência é o inverso do comprimento, logo dado um ponto de referência (sendo fá aqui) vamos derivar as frequências superiores, logo devemos multiplicar por 1/[2/3] = 3/2. 
-     - fá: F
-     - dó: F * 3/2 = 3F/2 = 1,5F (dentro da oitava)
-     - sol: 3F/2 * 3/2 = 9F/4 (fora da oitava) = 9F/4 / 2 = 9F/8 = 1,125F (dentro da oitava)
-     - ré: 9F/8 * 3/2 = 27F/16 = 1,6875F (dentro da oitava)
-     - lá: 27F/16 * 3/2 = 81F/32 (fora da oitava) = 81F/32 / 2 = 81F/64 = 1,265625 (dentro da oitava)
-     - mi: 81F/64 * 3/2 = 243F/128 = 1,8984375F (dentro da oitava)
-     - si: 243F/128 * 3/2 = 729F/256 (fora da oitava) = 729F/256 / 2 = 729F/512 = 1,423828125 (dentro da oitava)
+A partir disso, ele percebe que após sucessivas quintas-justas eram descobertos sons novos e com características similares aos anteriores. Daí, foi possível determinar os sons de uma escala, a chamada diatônica. Tais sons podiam ser aplicados no principal instrumento da eṕoca, a lira. É importante saber que os gregos também sabiam que na prática, ter comprimentos diferentes de cordas é algo incômodo em um instrumento, então eles modificavam por outro método: a bitola (ou expessura)  da corda, sendo as grossas, graves e as agudas, finas.
 
-Observação: o grego antigo não conhecia a fórmula f=1/L, e nem usava cordas de diferentes tamanhos nas liras, mas conseguia o mesmo efeito por tensão (mais tensa mais aguda) e espessura das cordas (mais fina mais aguda).
+Ex.: Repetindo o experimento de Pitágoras; Seja a corda inicial afinada em Fá. Pelo experimento dos pitagóricos sabia-se que ao dobrar a corda ou a expessura obtia-se uma oitava justa abaixo. Observação: na época de Pitágoras se usava literalmente subdivisões mas aqui usaremos um meio mais prático (que Pitágoras não conhecia) porém equivalente: pela frequência (sabendo que f=1/L, onde L é o comprimento). Assim, a usaremos múltiplos de 3/2 (1/(2/3).
+    1ª (fá)  - F (f = 349,228 Hz; fora da oitava > 698,456 Hz ou numerador > 2 x denominador)
+    5ª (dó)  - F * 3/2 = 3F/2 = 1,5F (dentro: f = 523,842 Hz)
+    2ª (sol) - 3F/2 * 3/2 = 9F/4 (fora) = 9F/4 / 2 = 9F/8 = 1,125F (dentro: f = 392,882 Hz)
+    6ª (ré)  - 9F/8 * 3/2 = 27F/16 = 1,6875F (dentro: f = 589,322 Hz)
+    3ª (lá)  - 27F/16 * 3/2 = 81F/32 (fora) = 81F/32 / 2 = 81F/64 = 1,265625 (dentro: f = 441,992 Hz)
+    7ª (mi)  - 81F/64 * 3/2 = 243F/128 = 1,8984375F (dentro: f = 662,988 Hz)
+    4ª (si)  - 243F/128 * 3/2 = 729F/256 (fora) = 729F/256 / 2 = 729F/512 = 1,423828125 (dentro: f = 497,241 Hz)
 
-Cuidado: o "tom" surge da diferença entre as relações de proporções entre as duas justas da oitava: a quarta e a quinta.
-Assim, se a quarta é 4/3 da frequência de referência e a quinta, 3/2 da frequência da referência, então:
-     Quarta * Tom = Quinta .:. Tom = Quinta / Quarta = 3/2 / 4/3 = 9/8
+O conceito de tom também é formalizado sendo a diferença entre os dois intervalos justos da oitava: quinta-justa com quarta-justa, sendo igual a 9/8, que deriva também para o semi-tom, igual a 256/243.
 
 A escala
 ========
